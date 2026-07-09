@@ -44,6 +44,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   .files{margin-top:14px;display:flex;flex-direction:column;gap:9px}
   .frow{display:flex;align-items:center;gap:11px;background:var(--panel2);border:1px solid var(--line);
     border-radius:10px;padding:10px 13px;font-size:13px}
+  .frow.selectable{cursor:pointer}
+  .frow.selected{border-color:var(--accent);box-shadow:0 0 0 1px rgba(196,247,58,.22),0 0 18px rgba(196,247,58,.14)}
+  .selectbox{width:18px;height:18px;border:1px solid var(--line);border-radius:5px;display:inline-flex;
+    align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#10160a;flex:0 0 18px}
+  .frow.selected .selectbox{background:var(--accent);border-color:var(--accent)}
   .frow .role{font-weight:700;border-radius:7px;padding:3px 9px;font-size:12px;white-space:nowrap}
   .role.tpl{background:#26341a;color:var(--accent)} .role.g{background:#2a2718;color:#ffd97a}
   .role.gp{background:#2a2718;color:#ffe6a8} .role.af{background:#1c2b30;color:#8fdcff}
@@ -65,7 +70,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   .kpi{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:13px 15px}
   .kpi .v{font-size:23px;font-weight:800;color:var(--accent)} .kpi .l{font-size:12px;color:var(--muted);margin-top:3px}
   .hidden{display:none}
-  details{margin-top:10px} summary{cursor:pointer;color:var(--accent);font-size:13px}
+  details{margin-top:10px;overflow-x:auto} summary{cursor:pointer;color:var(--accent);font-size:13px}
   table{border-collapse:collapse;font-size:12px;width:100%;margin-top:8px}
   th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}
   th{background:var(--panel2);color:var(--accent)}
@@ -74,48 +79,76 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </head>
 <body>
 <div class="wrap">
-  <div class="brand"><img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAAaGVYSWZNTQAqAAAACAAEARIAAwAAAAEAAQAAAUIABAAAAAEAAADgAUMABAAAAAEAAADgh2kABAAAAAEAAAA+AAAAAAADoAEAAwAAAAEAAQAAoAIABAAAAAEAAABgoAMABAAAAAEAAABgAAAAAKcDQMkAAAKQaVRYdFhNTDpjb20uYWRvYmUueG1wAAAAAAA8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIiB4OnhtcHRrPSJYTVAgQ29yZSA2LjAuMCI+CiAgIDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgICAgIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDx0aWZmOlRpbGVMZW5ndGg+MjI0PC90aWZmOlRpbGVMZW5ndGg+CiAgICAgICAgIDx0aWZmOlRpbGVXaWR0aD4yMjQ8L3RpZmY6VGlsZVdpZHRoPgogICAgICAgICA8dGlmZjpPcmllbnRhdGlvbj4xPC90aWZmOk9yaWVudGF0aW9uPgogICAgICAgICA8ZXhpZjpQaXhlbFlEaW1lbnNpb24+MjI0PC9leGlmOlBpeGVsWURpbWVuc2lvbj4KICAgICAgICAgPGV4aWY6UGl4ZWxYRGltZW5zaW9uPjIyNDwvZXhpZjpQaXhlbFhEaW1lbnNpb24+CiAgICAgICAgIDxleGlmOkNvbG9yU3BhY2U+MTwvZXhpZjpDb2xvclNwYWNlPgogICAgICA8L3JkZjpEZXNjcmlwdGlvbj4KICAgPC9yZGY6UkRGPgo8L3g6eG1wbWV0YT4K9hby/wAAIQlJREFUeAHtnGuPHEl2njOzLt1skjPanZHGXgla7RqGLX0z/NtlwF8EATYswytbBqz1CpZXXmivxIxmdnjpS10y/Tzvyayqrq4mmxxyDEFOJqMi43rOG+85ERmZ2W3zAY62bY9aHYbhKCVlhjsFj0p5mart3RZOFP0ASbMP0GZzF6CTvTwEnap4B96T7X2QxOOhfi+dPBAgyPHg7h4k54dgWfdgEf+JFpz/o9D7Pkp+CMocAfItAXRSwwf7IDz0kdjf3uWDbPvh4uyA2EWq7gEW+x7bbqgpamz/oNAunXamWYw0Z70j1hxhd5T7cMnvK/l+GHQARzs0QlBh025HrUkmvR128FAFZbvKJoc6FUbSUptwGPpqLY0mOW0UEAfopAF6HfuzlfcC1jcC6FCa6DUFo9roFtvITJA01NitfcQQBKKTyB3iNwE06mjBAli9bSTYCaslK5MCgrnHZSfeN0FK4N/h2PVN3cM4lwqMrjY8YEQjVhQyxiWH0OSCS8GzbLKrmjWD0KjYiJa2Vif5VWa8DMykCbM5++MQmsP4vsSbYm/NoFJk1+zuUr3jIxCTXK7QHUyEhTyOpHZjotfBkcKVY5Nil6OUGVXqgwtBH8oJk31VSUMaqD7HC3+qAN3sSpYIu0sLPeBQuAce1cGu8O5yF0nW0OB6RUHuCMfevsyvFEK1CljBRwzJ3UlTahQItGQEXPqmNyTTgn0BV2FxRwTN2qFwN0LuYYG6fE341gyqtm6DMrZPotKhfHABI4Do8MNhUxXqZk0HcLMAN8FHVmqOIZcFQdSjNmCY0gPNiBGQtf02GEkREQyIli1Yq7tdqBAnM3Yl7om8FUD7AU5roXWHTNoKKcgsX7pBFORIG4DAop2JyMQpcmdktS03ghSzINUNqh3JUvqqt+jAHPmyDS4FU99soeqGTpPlfADwg4XBQm+teB4jLrT/Lhi9GaBITz9RJT3WaCOZsCDT5BkFpayGMBiBF4mzuXwhZTYHlKGbgxcneULmWdhVT/palG23Q8OJQcGUwYtm2Kh1t222W9ByzurmxNt2PbTkAgvklEK9SMT0chmvKEy7Aa4hEcFTrHK0oqjBmwHaFb0dia0XHDN0tDOIg+alMKCEJloZ8Qa8SJmDDkgN8zmJWwqTm/LgSIPilZa0FNyNXJE4Tb/t+vWwhS+BabNpt+FUs2nbDdBJUkAEF6tsa55IUyKZyNjybSUecPUGgCb67DqRv/TvUKnZ4VQFOpxDC0aC0s7mQ1Ka2aLtFoOQcS6Co5dtN+sLoHJJttfGRNTJsZUFOhq5sV232/UAiYBpveoJNxt77G2HrLbfyCGsHAkhl3jzn6R+5INk0fRkhwTLQY+nSFSZhm8AaF/QWFlEwox8WDSlYzFFEz1LO1s2czFq54thscgl0CzbkGgAshmX8AjflMkubqtERylUIQAtPfF2KxbbzRAUmn7dztekDOsbYerJAqCu2cwKTXwTteARTj2Q00rgJgCcguMAlzdQ63UA7egzRRxZmtah0KynQwQLpEZMSZosIFGzWLaLZbMAnWU75zwzIihLSQS55sQ5M51ZV59Fi2oBD2h3q5K6FvRcg8J62KxBB1trN+tus+5pbbMevJwNGyx0TZmm2ThZiUJfButssCPJgOQYoXoo+xTRZZl06ngdQFX+AJ10mVEhUbOnv66Lu+m7eJY51nQ2QB/QWRoOyzMAGpaPGjCSOEssLmci5cXRQYvDxwPTTJjoREej39H1bG5EZ7sCDiPrG7AA7na7ajardjtvV7izm2E743IcPFro+y5Gug0ZM7pgF/nLwnYYnUJmTLsXoAmXfV1TXAS6cFODLi5WvxMG6XeDwlmzyLk8b5ZnzfJ8WJy1i0dNUBM7AJI+wHcWq6QdLHEG0kMz6xfnQK91zebdrJt3uJ3V4sVX+p1Xz7dXLzogONtsNqvZ7Gq2vhrmN+167uoUrDeAW26x4y650wDx9AAfhujFGYNy24zCAWlQ7T4S3QtQAbODCXDsWweYQYC3XTNn3GY9s5IkwulwnrWzM8JmedGdPRoWjwbCs0eYmAYFmxZnPehoa4TLrAaszrwGB5sZzc62aKTRzXugZzHQdtef/AEz3vzqcvbbz2df/Hr1/Mt2vuq683511t9cDg20RYB531y3PeXH5ZXuOR7AFYP6Z6EiLIzv3r529renwmHsDQAdwkSjwoQECZ2k9bK4YVQdQEfinGtNy4tWXC6G+XlzxuUjeQFGZXdlYvFETescZCMxMVaYQxt3xlDHK9Was3MR0K6ePmk++YP++3988cWv+l/9bP3s5ytUXsxnq0W3dlqEg4wgS4JIGIfsNasnMAEjQ1nPipwUB/t+11OKE55+qkHlauIg1AHVFO4IzzCTluXMfNHrgLEmsLgAmub8cXv+pBlPLok/9TwjQoHHlglqzeJRuzxvQyuri68cTCjc7WJBvJstZrPFHIa2ix5+LR6tv/vPtn/4g8cXj+fXV9sNk9psqUnBaU0ocjqDcEB3nYFBLCrx5GS+j5oEFq4weVU+0bcBKP6CIXK0x3l6xrjBHR0NNBGg88fN2ePm0RPClghwEJJoBDjqBFC5pknaQk4cOZGilcQMNzUcHJwFMOHwSwtitdnPljeffb/53g8vVtvh1fNNTRiCwBIoThJyMF9FcagSE1NlsWDej5NOvFJM3R3vBFD8guYQoV3mwSDQ0WrCncLl/ElXlOESysgawQq5zvFKLbYGNcB0LjUAyMkoSOmYcjItuvYjNMLdCbTQxFhPZOUpatmJnG0ff2f9h//i4uz84vNnN6wOZlTz3lhVnUesFxqJFCdJJOKzuSrrGuljhf3xNgBN9NOqy7JwE3oNRpjJaImNwB08jjR59Hh2fjE/f9prUxAHaLAmMHqMNcV2QGdyRvNFN2eeAujCOpGAgv65Fxl9HH4q3MGXuxrouInLaGFQ7YImFqvv/aD/5JMnv/nVartm2shMBpG4s3WF6C0IM5d+x3/4HZB0bov9gYo41iFaortPIf0eH8RsYjHC3Ex45+3yz5BxZgxFx1OXjHE9we90WtbTdvmkX4ALZ1lWPI4ccVnk0pG1tUAw9Yg1cf2xZHERJDq654zBOCSZwkdQnOBwtC4FGCFW2qwMuvnmk3/ePP64++I3zc2VC0FWT6Vz4AgoLDhzO+ueyUSmFIqrvoXJ7sJ8/f7dw3stsMxtl7i4gyFA+gjcAaN9hkNpmKRwJWVHjz4CneHso16DklDd2UWLV9ZzM/eDJh4XWDUQWQMEbefyUriDC6ZkJPoLASAY6j6z5nIDYITJ2z1GLiJZFztsP/q0/+6nT3/98xXrSWoNHX4YqqADJuo1KwgxEh4h4EfXFBpk3rcfDpLTaRUJQESPj5Sj8WnckBp3EObjMkAnrgd0zqFP3HC8cnd+McCjR0/as4tOlxwEpQ/znac2MkGAhk66nPoXDMpIgaKcilDDRJisuCHBMpcx6zDSaCRFuJp953f7i4uLX/7sSity84hlZmyNuxasjPsW9wC8kQ0iwpN/4lUdHuNQDDpOtX/xLSmjQ4bOyUuzYurVMbPkmegTErX4GiIXzOiPLbB85DqIRYDc4UYMF4qHAIgKnY9UL3gJU0VIKqQKPi5HRNQgvIsqU65DOGdNyeFKefXpZ4Dy9De/XLW9FphbDe45AEYHFM5IGh3QyCbSgg6iJOcIjch4O42StXKnXskdrbAszSEAuQ4UAub1yR/XbFWhtxdM28zlZ3E9GKYEER0NykWgaqdxmTLFLcMpEEYcIcIa3BQTxCQmwtwOSWwNI1JY6g3d9rufPfnyy/XXX8wYZW5JuH2TNNk/MiI0ABRYtLERFVlk1N/D4yRAkUlWq4zk98RMZBA641NY4Lnqu2ge1Qowc9aIEXNWcNGyYBw+Kz64MCpQ1J/pQWXtIh2JC5ExdH4mLkbQeUosgAClylmXZlFK16vdANJsvtx859PzZ39/dfOKu1XAh18CwtYAOwTwzEWQ9NEydwAFNTs7RIf4MUAKFAJG1tFr1rQSS3GBe5YVTRg0CBCWNbohXTLAxenUAifLpbIpeVGI61M8VLNoElxAKv40iJCyS0RvC09QVjFxCUBgiQcuz4TKLBS3T57MZ5uLX/zdJXNdv52Bi+hs8EdAybaRO00gEnyEaYSlFt4RbReUpJG2hqmkYjDiQ02jCDJ4l+SNUst2z7Jvz/ruYlg+Zl2Tu4Q4Y+JM3kx2k6vSK88ZQWefqMDIu/6wddvMyZ6J+mddknHFlTDbsOFc84+wjQwKmuEUaVanfPxvuRT2YeUBlTft5Q//zex3/+i8R57lNgt05jpPHKH3xN7QUtbh0dxBmPPUsQeoMKMMVRkdBhttVEjeTejgQTjPmlYXgw/2PkOM6tYhBuX9p8vIYa4kDnLgzyiFnnZhJDA5DprGOIYVSegAn/SbVbugiC9RPtpTaGHDgEBt8eTlv/633108UUjXX8sut3WwO/e0GGZMO7JIRK9HISLwFBwDlHShjZ2lVwCLnkCfzXZuoPUsdXpXxeYhoRMcNw1dLXZwnC0nCHtEfhQQjvEy6Q5ZImOw9wj0TGnZ/y7HMMy2/eYH/6r/ve8tuq53xnA7Zesu+IydJl27/l5MxHt0dqe6ugtQ0HE0HGF3x4LOSCpIwTkPHCICTO6oug2mS9aLe3ulTelxJhejsp5Bh4joK9gJ/XeYgE7g4/dEsVO67NM0oXZ2/tHzH/7J73Crn33xDGTWqy5To5QyRLCi4L7+QewuQLvM6APz4gSqRUPMZ1oQCUfhUqaHh8rgAET6HkMtNOhMieXXQk8wIPXgmMpQ1/Tk3ypwUPa+KD4MT8ROf//Zv7w6/2houKnmDjm3fsivcZVPFyBPj5jp3RZPAzTJpisiriuqmX6ysprRwiDuP3Q6dfLYx5IjfdL9HqxwM8ZbRndXmrsp70AfGslkrv/+nU/nn/3+uY9SOh7DMdhSW9MvCfeyFZ1PUPU0QPQRWDPvgbENcQ+J7Whiep+6dfC+jNN9HCPJrQVeRibECY1342O6rWUI7uKRlMrbF7mHQPc3oYtxamIDZHH5+3/0FJ8wY2OPByrlepy3IgMtQxy5Mz08uyMSNzPChplr88SQi9UVEScE2eisTMR50dCZHiwWCXMfW6gxYblk82SGdoFl6EysECSz7hcX7lBrBiA6SRO+h18pTr0cmd0iUV2nutWsmXWMzaF0lT5wVZkBve6b1Wff7+fn3eoVDx950tgMpYgryDSdJZH7IiiKshinSNhiyTcJkz72gRIgSBL4LeAr4t3zeJquN3Q658SwcepjrULBgUpvalStjWru+3rXmFDttLnTyNhrw1q/v3gC+WVN41KOPQDXUJ6TTHdq7xPuASgFRMh/HggTfpbPnuJadRY7QoZdK3OdqTL2n/oG3/4BGdhg+OjjMz30LM+Wyg8Jrv9LvZL8pHj3AlQt7FUMmXcY7SJ6Pr3yCFzNDvab3nddRpR9Y7v0Dx3B1hbn/cXHbGgrpwtX1y52Oyl4JOmxRCce+4QHeo3SyhnamCZqlptncbQBRXPTuCyt80phi3kkMXWPu/02r+fD+VOe3mlTTrJ5vSEzs9JOWhaVdna5l+8eBqGVZ5DZF6a5E01kIqhCY+6pQvtWvu3YwJzLvMbq8HbPjpwKHmt5u9RRpduZdSURPE7kjVmVIywFTZU9WeNEIx80KbPzYuFK7tbC/ZY2rxvQ2yZW1ZjYs1vCTV+IxOwX3Y/ok0kAFGJJr+vjAyHgbIzSB7P7iVFEoy1mNfPNImcvn3S4VaBq7khlBVSLoEnN2+I+gEFjhZMQZM/JVdTtI9d3Um+X+RavtrxNxArnWMoHSXAvQIzMdDhKtp71Y1oFeE5XgXSbzXBB4jLhgzr+9gq1zXrjrnR0eOtub5vYa6uX8oashTmBJo8KDHN2olVIKUzOcdT+H/qjdphfvmBVP3cRXbbllmsAU8g6jJzU/gSDUqPU29W3uo8GsmUZOBL39coRncAhg+o46s/kXd5JQT5MIv5xfT1/+dsN69lh2xfZUeSot+Prg+wTAB3k3oqOWIhIuJNQXIpQ4Q4VgpQVb2H0GhFudfKeL1i2XV81z59f8+bwNm8PK3WxJ0RIUDKfFhE/cnpoK51QRQ9QEKZp93vHKTBiVPRBPvMG9HJS49NxlZ7m2BJoVyCRA1CoR4c5D1LfOpplSdpqmuvn86sXxZ3eF885HVEfmY39ZDpW01MHPmhsKLllIyiarV2aQFlqMjfyJIA2wJ5tqJVhnb5A6DunPlThFW+20lLexTcLD6VgDq21vS1lVUDEWPVLSXqLjKYoZy0nuJdMhWjiUmKSk9JVkMRJ+H1u1GAY7Mns5W/+T7e+9HVqtvIDEK/qZZZHMKFiokE74ZEIhUJ0rSsY5FEZd0NzpMbkaHpePiVuyJm3c30R13dxedvSpysQuDygXeekgek46GvqdFJ7KvIOv0fo0AICp/12uzn/xc9/m7eCeWcY2WJh5SKiV1RHhr33PBLgxCxGnRohNZugoeXp6ZIv365XvFXZLFa+edvz/mkwYgsvwDE0vHbB7RnGpr0VDR14yBKJSKs4g0yKoUzeI3kk5Vte0jZN8ux5/vmXm2e/vHL82ILlndkMIWHfz+pZa6AU0PuO+5x0BnbC2LZ88DZaU6GzuhEjX8QFowBEyIvxdi+byhdKPa09EhQ6t0MFM4X/6e4+Qd8mHRPseXOEly2++PFi8/W84V1qpN20K72BbzHig0owRiey3Ts6JwDK2CJ1WKeRRkm2ecuseE2ZEwbR5bXvJW95UzlUgk3bdd9v+BeTzApAxdE8E8eIxaSrGYXOCOCU8U1/adaNw+vfPvnpX7/gTXNeqgagftOhAv4hL+Grl6LFC5WyXnqYtTtOmFjIDjpUtViasF08GR34sU2+k9A3553u9Q0vKzdz3uCupxqErMi4A+J9Up6SYla0pBXpjMumqvuMxJhCNr2R+z4OWtkuZ+d/97fDr3/Bm+fL9apd3QxZT2fk8MsZwgJiQgSucIM2HiSWMCcBGt1reSJb4UUb6rIWRVUtqBlWup58FcCL3iIFiXzhJFbmTAcueCD1dkyc05x7gDn/aogUAdCQySlHCIl6Kaw1PORUEj+3DoG1PpuB1cgObiK8w3f14vxv/urL4XoGd7Y3vKsvzbF9ZBMHBJHUDotzs70cH4rNg+lKViAHMAW5wQLN9O9UnSg/7pMRJsmNenag3U7M8ww8cjanYQ0K2swIQRSkaS5RSUEmRByFtB0xiadDUWInjhq1ByfCSsb/NJtQLEhSSl5c9OE6rVLd5QRPMgTo4if/uf2fP7pqbtrVy/7m5XD9qlldtZvrAbD69YyhrXWv7lWEbJ+uQ43Ep+AWg4S0Dn4jGlS0Z8DGWFhKdDogTAkfNMOyrtv1WcPJg6A8Ux1B5FVKdO+BbJOP3GyDw+Z9YiIYKuRk5zF1GXrZrwkUKii9KLmmkKbVxUdcNRRjSD54LRn1f/j1/Mf/7cV2NcP8b677FV6SLz/87AMvgX3VncDoPapZuzl13AJoV8A6O6yURlo6VUVt53W88rzZLIZVXgIq+oCRo9/6iQIwBBUhyDdXNsloC3gy/XEtGOWDEckUEj/zQLNC0XWUsdGItAuxexDSV6ZNCB1nt129/Pgv//zF5z+fby/5UGG1Xs9w0gGIbY+s11CEIXdupeNqNGIkugOhIrdMbMobtVORUfT8IEf2oUnEstBWbXxEiaqJ5NEKcV62i3MI522CnkuOLI8Z6CSUPMS9TA9EhM/Dvk1PvH4jVuXL0OTzqQpb8Z1Ml1Xbs+bjH/+H+f/60U17Pbt+sb551dy8am8wtesOP7256XHYjnR4xCA42ZcAjgPxscvqmPAkQKQjB5Iqqz+RWQvX2SajPISPUHzkpDru3ue9scIGnOjQYnRqv47WKASREZTIY24MK92Y6ZHeR3HzY7+mRhqlyGgtFuwWmn82O3/UXfz0vy//4t9/uX65vX655Q2zm6v2+mpYXXdrPgryI6qsbL0RA1PqZYblkgaQL+2k831wD0CjHHthlDjmYxKROOwSF2rTEcm81ECYsaRDb3UyJOGyaHGMSHiBeITY03SU4hGykCp5x4RJlJQGdbWRPg5E2yww76H/2U8W/+lPX1x9NeCVeWGa+3jOm6thja+86dhWDHd8wyzO2K5pxQ5EZ5Lj9i8AZVzG0Cr8z+ghMFlMFTVwpGIy/jcxCEqLCTVStLOGb078+NjKYZm10wd181vjjVhiwxN/56vx2I1kSUFYXQfpNBPFxnZAxxLt4PtKzdnPftL+l3+3ef5s2F63lwD0ql1d8cS52VzzhWLruoTv8eoem9sgWMNXQVIp0IjRaYRKPnq6dYADB0lBp7ICjwiVyoQ6FF8wJ4rgYWgYUjRJwazCnXRIoyDLM78Q8NIV7UaqZ+eBVWiWcCyywqwUKJlBJ7OwYGUREdRAnzIzvgOaLc668//9V8u/+NOrF8/am5fN9avt9avh+hKAmNqZ19ueWcwlfjYhWARpWdJ+x5px0G5hMF4Ug45zCp2AMeEqNPAlOTEoBpA8YQxTxoiWhZ9C/FAfYUZ0iJGIv6BWhBOanIqbtRqEBAobsuGdTECWq5KkQsRgtbPlVahm/fR//MfFf/2zV1dfbdeX3c2rLTZ1fTkADXP8+poQdJy8XPjwLvk0Qg4EXefY9XU38iaACgJBj+TSIiIacRBLD8NRr8lMIIg0QGeIw9IDFAydNXJmoqVw0OHCO2xWWzZpq5aBOubWONM8mKAOJXjDxvVhs/z62dlf/tnN3/zocvW8v/qavbFeaC4lzvqKxZrfb/pRa5aF3CE5ErScLmjpNUdGQLVOr4NO1HR4JYE2QtMZ1EyulC1sLEA6dp5FEyMGpb0RYQC5U9vwqc+Klz55Tc+TWc93drhxywNr3yriGT/c5BNPeBp/xijAU1/R5w8LMO3wYXPDt8IU6zZXj//2J9uf/vXl18/4ywuL6xerm8ueD1nXV+0K1lxzL12f2nvnGO4wAL4TG4xYKcJitXw9g4DpNEBUq+GS79NBgwyylhUzlkOOhtkGcTeI4u4Hf1gjaw0+W15wH8Sym3fPVx3v6Sxu+BZuy9tWAMRHdAtfRvHpvq+ZZ6HA5npewgA4RDDLT77n2wWfpLrU7NbXT375i+3f//Tyy2ebLV7mJXzZbsTFj6NZ8mBW3HkRujXsHxwIQJnXEVeejpal5G88TgN0WE1WxwFjW5pJphaEZc3ufQMRBzxlrKaZ6IzddmGPStYAGd8L4gvy1RhvfPpdDJoD02LJO6cBiO9cclvnjeZ8E7zyopyzyJYvDJvV8uay/epZ/w+/evX155BlPqwWq6teLwNfmMivh+trXY93pyu6844U8romrGWhNqs2moLHZLPh0aHKh/E3AEQzkigGRX+yJl4JB0P/7I1VNyhhjD+aAXUxH36B0DkrN/0buCOpGEyk5+00/hZDbt+GhlvHcAensuXJMHtcZ/xRDydv8Up3m9X511+BwvYSF/OSPynQof/A7he+hhVgAIpZMRLdcNMzncNZNxsAQt8c14bAnPyrQM7Hox2CcSp+L0CB5raBCYZt6CAkFf+AoGM9waED4kQMURtm7G/2zXLrze1i3fPHJJhT6qsx1nS+UU2YzzjwPrLJv+PBWhP3YksiLgGdm91L5k8t6G55c9XdXu4ENzcb3LApeOIbYHJDg67NApo8RNCcGLB8BeWea9Cx7RzHCk7pR7/3ArQrJyzi4n/iNQjG6ZExwPXxwCOctYpP57jgz0UgkoL6BwRWjTtq9S6171N68r55nI5wEym+1KAielrS5akVPWxY7LmFgM0SGcFi7wIXI3ZwiqkAgLZM5/Uogb09kXZyjKi30VHUhx2vAygY20wENgJSGjAxWZNVC/OaKaWUJTsNXp0J3YFkc9bvxUQEXPLOsO+bM3/l1TS9vgwydPKyCX6CC33tNklRG0IJEOwIm/AysIMVYNAp1oyLndSKqE5bWTQotG2rS+L6iwccrwPoTnUn+GBkL1CKEXITgl6d+/mhe58yQex25vMfOJ/pXI/A9ogAZdryVfS8SCwomKsAeXLEjIk5L/iYJkTA0MKLPlvumJ5nHLB/3CSrZOhDd+M6y64ljufe9aTpO0q9IeENABUiaQO8JyvjV/tyPnNeQ0NT+AsQhWDsLtbhwrjLlO/+EZ9y5XshsACsmBW5+ONwR8csQOmEvkBcEwtAIK5bccLOs4PgNWLnH4BxhAKKArjeSV0KSxZ3f0OckToVt5s6HNr7jzcAdLJiUKODdM8PoxSwcLLcaBilRwQVUO9mmd14eUAN4Yt/wcSvPTjljvSxCuYW/G009UtJ1NOOWFyADidd59mWrdkPwwNxuKcTx6CTQRLZXEryCFOje1Kd1yfugXx9OXLjIaqUy8jEvDuz71ypLHBkVmIyIl6LwKBAXt7+hC/ZKjHLj0qmuhaqxtHJowZWtGI7ODwYIUFGO2I0nPBiWYLqkAgHVBLkCgRoasrYdLyeNVMpf9+KQXepGObQTHKQC7GUB8wUMqFeBhyzeebbcJAIrAPf2vvWQG0Zh0CRRpxsJW3Fj3g3K1/KclFbZgUFU6Qb0GBNSILNRwBT+G8r3+AYpXlICxNrxrKHlwdxgSi1UVcSyatoTcSTQ3TEIbsCE/tMocZYdBp2qKDmqBmCgEOowY+sCS6ORBiEGVNMjUivo+J3tSP3buLJlLcAqOofYDE2eJyijpIncIQVglLYqH6MsnJHKckUOdvby1M6EFJTdYKCJIpu5vLfw1qyjLrZa6mkw9CGbx+Vezvt9NVeoNP596eOGqXAYVxeV6s7jChTnBGl8URj0+QGtYOOAZdxG8RGIIQ66GRxJCx2iUcKQnVZAI2DslN+F7HCdJxMnDJP/L47QDR2iMu+bV0OWRlZNx1zFAIgR+aIixtth5kpQsJY5QCgMU0yeWhZFNLVpKxWGBDTZ4pMwdvCMdXb/34jgHbN3EKqACJPecsHq0jpv4uUMqPGFp7Qmn6ju0Syl7qoaIXaUw5RipPiKnNEJb+v8P0AtJNmspVdswBkHC38rSFP5q7Erm5FbmFtTfEolKrARIqxgRHAwxJV7j2FbzXNv0Of8a9Fn4y8aiVyX1uT/vfl79N3mDy8yr7yg2PvGaD7ZX0tKgfi7tQ+SBvNs1KmAvd3dVjzG8d1mP//eA0C97mC11R5l6xphnpz3Ykg+5J3694tsy+d2LEjO8rWqT2U0e/ZxO5I8tYJWRwd1zpSB8iOUo4rvL/rf6wmdpdWh5g8nCCHtU7G/y/ViRau+oqpKAAAAABJRU5ErkJggg==" alt="logo"><h1>Hypic 日报处理工具</h1></div>
-  <p class="sub">上传模板 + 2 个 Google + 1 个 AF → 自动合并 / 分列 / 匹配 → 下载新日报（WPS 可开）</p>
+  <div class="brand"><img class="logo" src="data:image/avif;base64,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" alt="Hypic"><h1>Hypic 日报处理工具</h1></div>
+  <p class="sub">上传日报模板、2 个 Google CSV 和 1 个 AppsFlyer CSV，自动合并后导出新日报。</p>
 
   <div class="step">
-    <h2><span class="n">1</span>上传文件（拖进来即可，自动识别角色）</h2>
-    <div class="drop" id="drop">点击或拖入文件<br><span class="dim">需要：日报模板 .xlsx · 2 个 Google .csv · 1 个 AppsFlyer .csv</span></div>
+    <h2><span class="n">1</span>上传文件（自动识别文件角色）</h2>
+    <div class="drop" id="drop">点击选择或拖入文件<br><span class="dim">需要：日报模板 .xlsx · 2 个 Google .csv · 1 个 AppsFlyer .csv</span></div>
     <input type="file" id="file" multiple style="display:none">
     <div class="files" id="files"></div>
-    <div class="note">⚠️ 请上传 <b>原始下载文件</b>，不要用 Excel/WPS 打开并另存过的版本——否则 ID 会被科学计数法损坏，匹配全错。工具会自动检测并拦截损坏文件。</div>
+    <div class="note">⚠️ 请上传 <b>原始下载文件</b>，不要使用 Excel/WPS 打开并另存过的版本，否则 ID 可能被科学计数法损坏，导致匹配结果出错。工具会自动检测并拦截损坏文件。</div>
   </div>
 
   <div class="step">
     <h2><span class="n">2</span>处理与校验</h2>
     <div class="actions">
       <button class="btn" id="run" disabled>开始处理</button>
-      <span class="dim" id="runhint">先把 4 个文件都传齐</span>
+      <span class="dim" id="runhint">请先上传 4 个文件</span>
     </div>
     <div id="report" class="hidden" style="margin-top:16px"></div>
   </div>
 
   <div class="step">
-    <h2><span class="n">3</span>生成新日报</h2>
+    <h2><span class="n">3</span>导出新日报</h2>
     <div class="actions">
-      <button class="btn" id="gen" disabled>生成并下载 .xlsx</button>
-      <span class="dim" id="genhint">处理通过后可生成</span>
+      <button class="btn" id="gen" disabled>导出 .xlsx</button>
+      <span class="dim" id="genhint">处理通过后可导出</span>
     </div>
     <div class="note">输出保留模板的 5 个原生数据透视表，并设为打开时自动刷新；K/L 用 VLOOKUP 公式 + 缓存值双写，WPS 打开即正确显示。</div>
   </div>
 
   <div class="step">
-    <h2><span class="n">4</span>历史生成记录</h2>
+    <h2><span class="n">4</span>投放策略（不写入 Excel）</h2>
+    <div class="actions">
+      <button class="btn" id="warn" disabled>生成策略</button>
+      <button class="btn ghost" id="copyDaily" disabled>复制日报版</button>
+      <span class="dim" id="warnhint">处理通过后可生成投放策略</span>
+    </div>
+    <div id="warning" class="hidden" style="margin-top:16px"></div>
+    <div class="note">投放策略只基于本次处理后的结构化数据生成，显示在页面里，方便复制到日报、周报或飞书；不会写入或污染日报 Excel。</div>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">5</span>历史生成记录</h2>
     <div id="hist"></div>
   </div>
 </div>
 
 <script>
+/*
+  日报处理代码颗粒度地图
+
+  1. 状态层：FILES 保存 4 个上传文件，PROCESSED 保存一次处理后的中间结果。
+  2. 工具层：日期序列号、列号转换、XML/HTML 转义、数字清洗、CSV 解析。
+  3. 文件层：detect / handleFiles 负责判断模板、Google 非公开、Google 公开、AF。
+  4. 解析层：parseGoogle / parseAF 把原始下载文件转成后续可匹配的数据结构。
+  5. 处理层：process 生成 AF lookup，再逐行匹配 Google 主数据。
+  6. 展示层：renderReport 把校验日志、KPI 和前 8 行预览显示给用户。
+  7. 导出层：generate 直接改 xlsx zip 内部 XML，保留模板和透视表。
+  8. 历史层：IndexedDB 本地保存最近生成过的日报文件，方便重新下载。
+*/
+
 /* ===================== 状态 ===================== */
 const $=id=>document.getElementById(id);
 const FILES={tpl:null,g:null,gp:null,af:null}; // 角色 -> {name, buf/text, ...}
+const REPORT_DAY_WINDOW=10; // 日报取最近 10 天，给 AF 延迟回传和周末数据留容错。
 let PROCESSED=null; // 处理结果
+let WARNING_COPY={daily:'',weekly:''}; // 页面策略复制文案
+let SELECTED_HISTORY_ID=null; // 当前选中的历史日报 id
 
 /* ===================== 工具函数 ===================== */
+// 把 Google/AF 日期转成 Excel serial date；这个 serial 会参与匹配 key，也会写入模板 B 列。
 function dateSerial(s){
   s=(s||'').trim(); if(!s) return null;
   let y,m,d;
@@ -125,13 +158,27 @@ function dateSerial(s){
   if(!y||!m||!d) return null;
   return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/86400000);
 }
+
+function serialToDateText(sr){
+  if(sr==null)return'';
+  const d=new Date(Date.UTC(1899,11,30)+Number(sr)*86400000);
+  const p=n=>String(n).padStart(2,'0');
+  return `${d.getUTCFullYear()}-${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())}`;
+}
+
+// 把数字列号转成 Excel 字母列号，例如 1 -> A、14 -> N。
 function colLetter(n){let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26;}return s;}
+
+// 写入 HTML/XML 前统一转义，避免 campaign 名称里的特殊字符破坏页面或 xlsx XML。
 function xesc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// 检测 Excel/WPS 另存后常见的科学计数法 ID，例如 1.23E+18。
 function isCorrupt(v){return /\d\.?\d*E\+\d+/i.test(String(v));} // 科学计数法
+
 // 去掉 Google/AF 大数字的引号和千分位逗号:"2,600" -> 2600
 function cleanNum(v){const s=String(v??'').replace(/^"+|"+$/g,'').replace(/,/g,'').trim();return s;}
 
-// 简易 CSV 解析（支持引号）
+// 简易 CSV 解析器：目前主要服务 AF 文件，支持普通逗号、换行和双引号包裹字段。
 function parseCSV(text){
   const rows=[];let row=[],cur='',q=false;
   for(let i=0;i<text.length;i++){const c=text[i];
@@ -145,6 +192,8 @@ function parseCSV(text){
 }
 
 /* ===================== 文件识别 ===================== */
+// 根据文件二进制头和首行内容自动判断角色：
+// xlsx 模板是 zip 包；Google 原始导出通常是 UTF-16LE；AF 是 UTF-8 CSV。
 async function detect(file){
   const buf=await file.arrayBuffer();
   const b=new Uint8Array(buf);
@@ -165,6 +214,8 @@ async function detect(file){
 }
 
 const ROLE_LABEL={tpl:['模板','tpl'],g:['Google·非公开','g'],gp:['Google·公开','gp'],af:['AppsFlyer','af'],'?':['未识别','bad']};
+
+// 把已经识别出的文件渲染到上传区，用户可以逐个移除后重新上传。
 function renderFiles(){
   const box=$('files');box.innerHTML='';
   const order=[['tpl',FILES.tpl],['g',FILES.g],['gp',FILES.gp],['af',FILES.af]];
@@ -174,11 +225,13 @@ function renderFiles(){
     const div=document.createElement('div');div.className='frow';
     div.innerHTML=`<span class="role ${cls}">${lab}</span><span class="nm">${xesc(f.name)}</span>`+
       `<span class="meta">${f.meta||''}</span><span class="x" title="移除">✕</span>`;
-    div.querySelector('.x').onclick=()=>{FILES[role]=null;renderFiles();refreshRun();};
+    div.querySelector('.x').onclick=()=>{FILES[role]=null;resetProcessed();renderFiles();refreshRun();};
     box.appendChild(div);
   });
   // 未识别提示
 }
+
+// 只有 4 个角色都齐了才允许进入“开始处理”。
 function refreshRun(){
   const ready=FILES.tpl&&FILES.g&&FILES.gp&&FILES.af;
   $('run').disabled=!ready;
@@ -186,7 +239,22 @@ function refreshRun(){
     [['模板',FILES.tpl],['Google非公开',FILES.g],['Google公开',FILES.gp],['AF',FILES.af]]
       .filter(x=>!x[1]).map(x=>x[0]).join('、');
 }
+
+function resetProcessed(){
+  SELECTED_HISTORY_ID=null;refreshHistorySelection();
+  PROCESSED=null;
+  $('report').classList.add('hidden');$('report').innerHTML='';
+  $('gen').disabled=true;$('gen').textContent='导出 .xlsx';$('genhint').textContent='处理通过后可导出';
+  if($('warning')){
+    $('warning').classList.add('hidden');$('warning').innerHTML='';
+    $('warn').disabled=true;$('warnhint').textContent='处理通过后可生成投放策略';
+    $('copyDaily').disabled=true;
+  }
+}
+
+// 批量处理拖入/选择的文件，并放入 FILES 对应角色位。
 async function handleFiles(list){
+  resetProcessed();
   for(const file of list){
     const d=await detect(file);
     if(d.role==='?'){alert('无法识别文件类型：'+file.name);continue;}
@@ -202,6 +270,7 @@ $('file').onchange=e=>handleFiles(e.target.files);
 $('drop').addEventListener('drop',e=>handleFiles(e.dataTransfer.files));
 
 /* ===================== 解析 Google / AF ===================== */
+// 解析 Google Ads UTF-16LE tab 分隔文件，只保留日报模板主表需要的字段。
 function parseGoogle(d){
   const lines=d.text.split(/\r?\n/);
   const header=(lines[2]||'').split('\t');
@@ -219,6 +288,8 @@ function parseGoogle(d){
   }
   return rows;
 }
+
+// 解析 AppsFlyer CSV，保留 header 方便后续扩展；data 是去掉空 Adset ID 的数据行。
 function parseAF(d){
   const rows=parseCSV(d.text);
   const header=rows[0];
@@ -226,19 +297,40 @@ function parseAF(d){
   return {header,data};
 }
 
+// 日报固定只保留最近 N 个自然日，防止模板或源文件把更早周期一起带进来。
+function keepLatestDays(rows,n){
+  const days=[...new Set(rows.map(r=>dateSerial(r.Day)).filter(v=>v!=null))].sort((a,b)=>b-a).slice(0,n);
+  const keep=new Set(days);
+  return {
+    rows:rows.filter(r=>keep.has(dateSerial(r.Day))),
+    days:days.sort((a,b)=>a-b),
+    dropped:rows.filter(r=>!keep.has(dateSerial(r.Day))).length
+  };
+}
+
 /* ===================== 处理 + 校验 ===================== */
+// 主处理入口：合并 Google 两份数据，构建 AF 匹配表，并输出可写入 xlsx 的 PROCESSED。
 function process(){
   const log=[];const push=(t,c)=>log.push({t,c});
   // 解析
   const gNon=parseGoogle(FILES.g), gPub=parseGoogle(FILES.gp);
-  const merged=[...gNon,...gPub]; // 非公开在前
-  push(`Google 合并：非公开 ${gNon.length} + 公开 ${gPub.length} = ${merged.length} 行`,'ok');
+  const mergedRaw=[...gNon,...gPub]; // 非公开在前
+  const latest=keepLatestDays(mergedRaw,REPORT_DAY_WINDOW);
+  const merged=latest.rows;
+  const rangeText=latest.days.length?`${serialToDateText(latest.days[0])} ~ ${serialToDateText(latest.days[latest.days.length-1])}`:'无有效日期';
+  push(`Google 合并：非公开 ${gNon.length} + 公开 ${gPub.length} = ${mergedRaw.length} 行；保留最近 ${latest.days.length} 天 ${rangeText}，${merged.length} 行`,'ok');
+  if(latest.dropped)push(`已自动剔除最近 ${REPORT_DAY_WINDOW} 天以外的旧数据 ${latest.dropped} 行，避免模板周期累积`,'warn');
 
   // 损坏检测
   let corrupt=0;
   merged.forEach(r=>{if(isCorrupt(r.AdGroupID))corrupt++;});
   const af=parseAF(FILES.af);
-  let afCorrupt=0; af.data.forEach(r=>{if(isCorrupt(r[1]))afCorrupt++;});
+  const keepDaySet=new Set(latest.days);
+  let afCorrupt=0; af.data.forEach(r=>{
+    const sr=dateSerial(r[0]);
+    if(keepDaySet.size&&!keepDaySet.has(sr))return;
+    if(isCorrupt(r[1]))afCorrupt++;
+  });
   if(corrupt||afCorrupt){
     push(`检测到科学计数法损坏 ID：Google ${corrupt} 处 / AF ${afCorrupt} 处 — 该文件被 Excel 毁过，请重新下载原始文件！`,'bad');
   }
@@ -249,13 +341,14 @@ function process(){
     const adset=(r[1]||'').trim();
     const sr=dateSerial(r[0]);
     if(!adset||adset==='None'||sr==null){afSkip++;return;}
+    if(keepDaySet.size&&!keepDaySet.has(sr))return;
     const key=String(sr)+adset;
     if(afMap[key])afDup++;
     afMap[key]={install:cleanNum(r[3]), d1:cleanNum(r[4])}; // Installs appsflyer / Unique 1day on-period
   });
-  push(`AF：有效 ${Object.keys(afMap).length} key，跳过脏行(None/无日期) ${afSkip}，重复 key ${afDup}`,afDup?'warn':'ok');
+  push(`AF：最近 ${REPORT_DAY_WINDOW} 天有效 ${Object.keys(afMap).length} key，跳过脏行(None/无日期) ${afSkip}，重复 key ${afDup}`,afDup?'warn':'ok');
 
-  // 构建主数据行：key + 分列 + 匹配
+  // 构建主数据行：key 用来匹配 AF；seg 用来把 Campaign 按 "_" 拆到 N 列以后。
   let matched=0, unmatched=0, maxSeg=0, badDate=0;
   const out=merged.map(r=>{
     const sr=dateSerial(r.Day);
@@ -272,13 +365,16 @@ function process(){
   push(`AF 匹配：${matched} 行匹配到、写入 af-install/af-D1；${unmatched} 行无 AF 数据、留空`,'ok');
   push(`✅ 工具对全部 ${out.length} 行逐行匹配，不会出现手工 VLOOKUP 的漏填空洞`,'ok');
 
-  PROCESSED={out,afMap,matched,unmatched,maxSeg,corrupt:corrupt+afCorrupt};
+  PROCESSED={out,afMap,matched,unmatched,maxSeg,corrupt:corrupt+afCorrupt,daySerials:latest.days};
   renderReport(log);
 }
 
+// 把一次处理结果变成页面上的 KPI、日志和预览表，并控制导出按钮状态。
 function renderReport(log){
   const p=PROCESSED;
   const r=$('report');r.classList.remove('hidden');
+  WARNING_COPY={daily:'',weekly:''};
+  if($('warning')){$('warning').classList.add('hidden');$('warning').innerHTML='';}
   let h=`<div class="grid">
     <div class="kpi"><div class="v">${p.out.length}</div><div class="l">主数据总行</div></div>
     <div class="kpi"><div class="v">${p.matched}</div><div class="l">匹配到 AF</div></div>
@@ -294,42 +390,327 @@ function renderReport(log){
     p.out.slice(0,8).map(x=>`<tr><td>${xesc(x.Day)}</td><td>${xesc(x.AdGroupID)}</td><td>${xesc((x.Campaign||'').slice(0,40))}</td><td>${x.af?xesc(x.af.install):'<span class="dim">—</span>'}</td><td>${x.af?xesc(x.af.d1):'<span class="dim">—</span>'}</td></tr>`).join('')+`</table></details>`;
   r.innerHTML=h;
   const ok=p.corrupt===0;
-  $('gen').disabled=!ok;
-  $('genhint').textContent=ok?'校验通过，可生成':'有损坏文件，修好再生成';
+  const fromHistory=!!p.fromHistory;
+  if(fromHistory)$('gen').textContent='导出 .xlsx';
+  $('gen').disabled=fromHistory||!ok;
+  $('genhint').textContent=fromHistory?'历史日报已选中；如需文件请在历史记录里点下载':(ok?'校验通过，可生成':'有损坏文件，修好再生成');
+  $('warn').disabled=false;
+  $('warnhint').textContent=fromHistory?'已选中历史日报，可生成投放策略':'可生成投放策略（不写入 Excel）';
+  $('copyDaily').disabled=true;
 }
+
+function nval(v){const n=Number(String(v??'').replace(/,/g,'').trim());return Number.isFinite(n)?n:0;}
+function money(v){return '$'+nval(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function intfmt(v){return Math.round(nval(v)).toLocaleString('en-US');}
+function pct(v){return v==null||!Number.isFinite(v)?'--':(v*100).toFixed(1)+'%';}
+function rate(num,den){return den?num/den:null;}
+function countryOf(x){
+  const ag=String(x.AdGroup||'');
+  const p=ag.split('_')[0];
+  if(/^[A-Z]{2}$/.test(p))return p;
+  const m=String(x.Campaign||'').match(/_install_([A-Z]{2})_/i);
+  return m?m[1].toUpperCase():'未识别';
+}
+function shortText(s,n=72){s=String(s||'');return s.length>n?s.slice(0,n)+'...':s;}
+function blankAgg(extra={}){
+  return {cost:0,impr:0,clicks:0,inst:0,d1:0,rows:0,...extra};
+}
+function addMetrics(target,x){
+  target.cost+=nval(x.Cost);target.impr+=nval(x.Impr);target.clicks+=nval(x.Clicks);
+  target.inst+=x.af?nval(x.af.install):0;target.d1+=x.af?nval(x.af.d1):0;target.rows+=1;
+}
+function finalizeAgg(x){
+  x.cpi=rate(x.cost,x.inst);
+  x.rr=rate(x.d1,x.inst);
+  x.ctr=rate(x.clicks,x.impr);
+  return x;
+}
+function localDateSerial(d){
+  return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/86400000);
+}
+function yesterdaySerial(){
+  const d=new Date();d.setDate(d.getDate()-1);
+  return localDateSerial(d);
+}
+function buildCountryOverview(rows,daySerial,source){
+  const countries={};const total=blankAgg({country:'汇总'});
+  rows.forEach(x=>{
+    const country=countryOf(x);
+    if(!countries[country])countries[country]=blankAgg({country});
+    addMetrics(countries[country],x);
+    addMetrics(total,x);
+  });
+  return {
+    daySerial,
+    source,
+    rows:Object.values(countries).map(finalizeAgg).sort((a,b)=>b.cost-a.cost),
+    total:finalizeAgg(total)
+  };
+}
+function warnRank(level){return {P0:0,P1:1,P2:2,P3:3,P4:4}[level]??9;}
+function warnLabel(level){
+  return {P0:'数据问题',P1:'立刻处理',P2:'控成本',P3:'质量弱',P4:'可加量观察'}[level]||level;
+}
+function pushWarning(list,level,type,x,base,reason,action){
+  list.push({
+    level,type,
+    country:x.country,campaign:x.campaign,adgroup:x.adgroup||'',
+    cost:x.cost,inst:x.inst,d1:x.d1,cpi:x.cpi,rr:x.rr,
+    baseCpi:base&&base.cpi,baseRr:base&&base.rr,
+    adgroupCount:x.adgroupCount||1,rows:x.rows||0,topAdgroups:x.topAdgroups||'',
+    reason,action
+  });
+}
+function evaluateWarning(x,base,list,scope){
+  const isCampaign=scope==='campaign';
+  const subject=isCampaign?'Campaign':'Ad group';
+  const size=isCampaign?`，覆盖 ${intfmt(x.adgroupCount||0)} 个 ad group`:'';
+  const campaignAction='先拆看该 campaign 下高消耗 ad group，优先处理最差组；再降 tCPA / 控预算 / 换素材，不建议只看单个 ad group 下结论';
+  if(x.cost>=20&&x.inst===0){
+    pushWarning(list,'P0','AF匹配异常',x,base,`${subject} 有消耗但 AF install 为 0${size}，疑似映射或回传异常`,'先查 AF Adset ID / Google ad group ID 匹配，再决定是否停投');
+    return;
+  }
+  if(!base||!base.inst||x.inst<20)return;
+  const baseCpi=base.cpi||0, baseRr=base.rr||0;
+  if(x.cost>=100&&x.cpi&&baseCpi&&x.cpi>baseCpi*1.25&&x.rr!=null&&baseRr&&x.rr<baseRr*0.8){
+    const cpiGap=((x.cpi/baseCpi-1)*100).toFixed(0);
+    const rrDrop=((1-x.rr/baseRr)*100).toFixed(0);
+    pushWarning(list,'P1','高成本低质量',x,base,`${subject} CPI 高于同国家均值 ${cpiGap}%，次留低于同国家均值 ${rrDrop}%${size}`,isCampaign?campaignAction:'优先缩量或暂停；若是新素材，保留小预算继续观察 1 天');
+  }else if(x.cost>=100&&x.cpi&&baseCpi&&x.cpi>baseCpi*1.25&&x.rr!=null&&baseRr&&x.rr>=baseRr*0.9){
+    const cpiGap=((x.cpi/baseCpi-1)*100).toFixed(0);
+    pushWarning(list,'P2','成本偏贵但质量可保留',x,base,`${subject} CPI 高于同国家均值 ${cpiGap}%，但次留不差${size}`,isCampaign?'不建议直接关 campaign，先降 tCPA / 控预算 / 替换低成本素材，并观察 1-2 天':'不建议直接关，优先降 tCPA / 控预算 / 换低成本素材');
+  }else if(x.cost>=100&&x.rr!=null&&baseRr&&x.rr<baseRr*0.75&&(!x.cpi||!baseCpi||x.cpi<=baseCpi*1.1)){
+    const rrDrop=((1-x.rr/baseRr)*100).toFixed(0);
+    pushWarning(list,'P3','便宜但质量弱',x,base,`${subject} CPI 接近或低于同国家均值，但次留低于同国家均值 ${rrDrop}%${size}`,isCampaign?'不要加量；先检查素材方向和国家匹配度，再看次留是否回升':'不要加量，先换素材或定向，观察次留是否回升');
+  }else if(x.cost>=50&&x.inst>=20&&x.cpi&&baseCpi&&x.cpi<=baseCpi*0.85&&x.rr!=null&&baseRr&&x.rr>=baseRr*1.15){
+    const cpiDrop=((1-x.cpi/baseCpi)*100).toFixed(0);
+    const rrLift=((x.rr/baseRr-1)*100).toFixed(0);
+    pushWarning(list,'P4','可加量观察',x,base,`${subject} CPI 低于同国家均值 ${cpiDrop}%，次留高于同国家均值 ${rrLift}%${size}`,isCampaign?'可小幅加 campaign 预算，但先确认不是单一 ad group 拉动，并继续监控近 3 天稳定性':'可小幅加量或提高预算上限，但继续监控近 3 天稳定性');
+  }
+}
+
+function buildWarningModel(){
+  if(!PROCESSED||!PROCESSED.out)return null;
+  const countries={};const campaigns={};const adgroups={};const overall=blankAgg();
+  PROCESSED.out.forEach(x=>{
+    const country=countryOf(x);
+    const adgroup=String(x.AdGroup||'未命名 ad group');
+    const campaign=String(x.Campaign||'未命名 campaign');
+    const campaignKey=[country,campaign].join('||');
+    const adgroupKey=[country,campaign,adgroup].join('||');
+    if(!countries[country])countries[country]=blankAgg({country});
+    if(!campaigns[campaignKey])campaigns[campaignKey]=blankAgg({country,campaign,adgroupCount:0,_adgroups:{}});
+    if(!adgroups[adgroupKey])adgroups[adgroupKey]=blankAgg({country,campaign,adgroup});
+    campaigns[campaignKey]._adgroups[adgroup]=true;
+    addMetrics(countries[country],x);
+    addMetrics(campaigns[campaignKey],x);
+    addMetrics(adgroups[adgroupKey],x);
+    addMetrics(overall,x);
+  });
+  finalizeAgg(overall);
+  const countryRows=Object.values(countries).map(finalizeAgg).sort((a,b)=>b.cost-a.cost);
+  const campaignRows=Object.values(campaigns).map(x=>{x.adgroupCount=Object.keys(x._adgroups||{}).length;return finalizeAgg(x);}).sort((a,b)=>b.cost-a.cost);
+  const adgroupRows=Object.values(adgroups).map(finalizeAgg).sort((a,b)=>b.cost-a.cost);
+  campaignRows.forEach(x=>{
+    const top=adgroupRows.filter(a=>a.country===x.country&&a.campaign===x.campaign).slice(0,3);
+    x.topAdgroups=top.map(a=>`${shortText(a.adgroup,28)} (${money(a.cost)} / ${a.cpi?money(a.cpi):'--'})`).join('；');
+  });
+  const daySerials=PROCESSED.daySerials||[];
+  const yday=yesterdaySerial();
+  const overviewDay=daySerials.includes(yday)?yday:(daySerials.length?daySerials[daySerials.length-1]:null);
+  const overviewRows=overviewDay==null?[]:PROCESSED.out.filter(x=>Number(x.serial)===Number(overviewDay));
+  const countryOverview=buildCountryOverview(overviewRows,overviewDay,overviewDay===yday?'昨日':'最新日期');
+  const campaignWarnings=[];
+  const warnings=[];
+  campaignRows.forEach(x=>evaluateWarning(x,countries[x.country],campaignWarnings,'campaign'));
+  adgroupRows.forEach(x=>{
+    evaluateWarning(x,countries[x.country],warnings,'adgroup');
+  });
+  campaignWarnings.sort((a,b)=>warnRank(a.level)-warnRank(b.level)||b.cost-a.cost);
+  warnings.sort((a,b)=>warnRank(a.level)-warnRank(b.level)||b.cost-a.cost);
+  const zeroAf=adgroupRows.filter(x=>x.cost>=20&&x.inst===0).length;
+  const health=[
+    `数据窗口：${(PROCESSED.daySerials||[]).map(serialToDateText).join(' ~ ')||'未识别'}，共 ${(PROCESSED.daySerials||[]).length} 天`,
+    `主数据：${intfmt(PROCESSED.out.length)} 行；AF 匹配行：${intfmt(PROCESSED.matched)}；无 AF 行：${intfmt(PROCESSED.unmatched)}`,
+    `AF 行匹配率：${PROCESSED.out.length?pct(PROCESSED.matched/PROCESSED.out.length):'--'}`,
+    `有消耗但 AF install 为 0 的 ad group：${zeroAf} 个`,
+    `说明：本策略直接读取本次处理后的结构化数据，不读取第一个 sheet 的旧透视缓存`
+  ];
+  return {overall,countries:countryRows,countryOverview,campaigns:campaignRows,campaignWarnings,adgroups:adgroupRows,warnings,health};
+}
+
+function warningBullets(warnings,limit=4,scope='adgroup'){
+  const top=warnings.filter(w=>w.level!=='P4').slice(0,limit);
+  const name=scope==='campaign'?'campaign':'ad group';
+  if(!top.length)return `暂无明显高风险 ${name}，建议维持观察，重点看次日回传是否稳定。`;
+  return top.map((w,i)=>{
+    const target=scope==='campaign'?shortText(w.campaign,42):shortText(w.adgroup,38);
+    const extra=scope==='campaign'?`，覆盖 ${intfmt(w.adgroupCount)} 个 ad group`:'';
+    return `${i+1}. [${w.level} ${warnLabel(w.level)}] ${w.country} / ${target}：Cost ${money(w.cost)}，AF install ${intfmt(w.inst)}，CPI ${w.cpi?money(w.cpi):'--'}，次留 ${pct(w.rr)}${extra}。${w.action}`;
+  }).join('\n');
+}
+
+function buildDailyCopy(model){
+  return `日报投放策略摘要\n数据窗口：${(PROCESSED.daySerials||[]).map(serialToDateText).join(' ~ ')}\n整体表现：Cost ${money(model.overall.cost)}，AF install ${intfmt(model.overall.inst)}，AF CPI ${model.overall.cpi?money(model.overall.cpi):'--'}，AF次留 ${pct(model.overall.rr)}。\n\n重点 Campaign 策略：\n${warningBullets(model.campaignWarnings,4,'campaign')}\n\n重点 Ad group 策略：\n${warningBullets(model.warnings,3,'adgroup')}`;
+}
+
+function buildWeeklyCopy(model){
+  const countryText=model.countries.slice(0,4).map(c=>`${c.country}: Cost ${money(c.cost)} / CPI ${c.cpi?money(c.cpi):'--'} / 次留 ${pct(c.rr)}`).join('；');
+  return `周报投放策略摘要\n近 ${REPORT_DAY_WINDOW} 天投放表现显示，主要消耗国家为：${countryText}。\n\n阶段性 Campaign 策略：\n${warningBullets(model.campaignWarnings,5,'campaign')}\n\n建议：先处理 P0/P1 campaign，再下钻到对应 ad group；P4 仅小幅加量，不建议一次性放开。`;
+}
+
+function renderWarning(model){
+  if(!model)return;
+  WARNING_COPY.daily=buildDailyCopy(model);
+  WARNING_COPY.weekly=buildWeeklyCopy(model);
+  const allWarnings=[...(model.campaignWarnings||[]),...(model.warnings||[])];
+  const byLevel=allWarnings.reduce((m,w)=>{m[w.level]=(m[w.level]||0)+1;return m;},{});
+  const ov=model.countryOverview||{rows:[],total:blankAgg({country:'汇总'}),daySerial:null,source:'昨日'};
+  const ovTitle=ov.daySerial==null?'国家概览（昨日无可用日期）':`国家概览（${ov.source} ${serialToDateText(ov.daySerial)}）`;
+  let h=`<div class="grid">
+    <div class="kpi"><div class="v">${ov.rows.length}</div><div class="l">国家数</div></div>
+    <div class="kpi"><div class="v">${model.campaigns.length}</div><div class="l">Campaign</div></div>
+    <div class="kpi"><div class="v">${model.adgroups.length}</div><div class="l">Ad group</div></div>
+    <div class="kpi"><div class="v">${byLevel.P0||0}/${byLevel.P1||0}</div><div class="l">P0 / P1</div></div>
+  </div>`;
+  h+=`<div class="card"><b>数据健康检查</b><div class="log" style="margin-top:8px">`+
+    model.health.map(x=>`<div class="li"><span class="tag ok">✓</span><span>${xesc(x)}</span></div>`).join('')+`</div></div>`;
+  h+=`<details open><summary>${xesc(ovTitle)}</summary><table><tr><th>国家</th><th>Cost</th><th>AF install</th><th>AF CPI</th><th>AF次留</th><th>Clicks</th></tr>`+
+    ov.rows.map(c=>`<tr><td>${xesc(c.country)}</td><td>${money(c.cost)}</td><td>${intfmt(c.inst)}</td><td>${c.cpi?money(c.cpi):'--'}</td><td>${pct(c.rr)}</td><td>${intfmt(c.clicks)}</td></tr>`).join('')+
+    (!ov.rows.length?`<tr><td colspan="6" class="dim">昨日暂无可展示数据。</td></tr>`:`<tr><td><b>汇总</b></td><td><b>${money(ov.total.cost)}</b></td><td><b>${intfmt(ov.total.inst)}</b></td><td><b>${ov.total.cpi?money(ov.total.cpi):'--'}</b></td><td><b>${pct(ov.total.rr)}</b></td><td><b>${intfmt(ov.total.clicks)}</b></td></tr>`)+`</table></details>`;
+  h+=`<details open><summary>Campaign 策略清单（前 10 条）</summary><table><tr><th>等级</th><th>国家</th><th>Campaign</th><th>范围</th><th>Cost</th><th>Install</th><th>CPI / 国家均值</th><th>次留 / 国家均值</th><th>异常原因</th><th>建议动作</th><th>重点 ad group</th></tr>`+
+    model.campaignWarnings.slice(0,10).map(w=>`<tr><td>${w.level} ${warnLabel(w.level)}</td><td>${xesc(w.country)}</td><td>${xesc(shortText(w.campaign,46))}</td><td>${intfmt(w.adgroupCount)} 个 / ${intfmt(w.rows)} 行</td><td>${money(w.cost)}</td><td>${intfmt(w.inst)}</td><td>${w.cpi?money(w.cpi):'--'} / ${w.baseCpi?money(w.baseCpi):'--'}</td><td>${pct(w.rr)} / ${pct(w.baseRr)}</td><td>${xesc(w.reason)}</td><td>${xesc(w.action)}</td><td>${xesc(w.topAdgroups||'--')}</td></tr>`).join('')+
+    (!model.campaignWarnings.length?`<tr><td colspan="11" class="dim">暂无明显需要处理的 campaign。</td></tr>`:'')+`</table></details>`;
+  h+=`<details open><summary>Ad group 策略清单（前 10 条）</summary><table><tr><th>等级</th><th>国家</th><th>Ad group</th><th>Cost</th><th>Install</th><th>CPI</th><th>次留</th><th>异常原因</th><th>建议动作</th></tr>`+
+    model.warnings.slice(0,10).map(w=>`<tr><td>${w.level} ${warnLabel(w.level)}</td><td>${xesc(w.country)}</td><td>${xesc(shortText(w.adgroup,42))}</td><td>${money(w.cost)}</td><td>${intfmt(w.inst)}</td><td>${w.cpi?money(w.cpi):'--'}</td><td>${pct(w.rr)}</td><td>${xesc(w.reason)}</td><td>${xesc(w.action)}</td></tr>`).join('')+
+    (!model.warnings.length?`<tr><td colspan="9" class="dim">暂无明显需要处理的 ad group。</td></tr>`:'')+`</table></details>`;
+  h+=`<div class="grid">
+    <div class="card"><b>日报版文案</b><div id="dailyText" class="log" style="white-space:pre-wrap;margin-top:8px">${xesc(WARNING_COPY.daily)}</div></div>
+    <div class="card"><b>周报版文案</b><div id="weeklyText" class="log" style="white-space:pre-wrap;margin-top:8px">${xesc(WARNING_COPY.weekly)}</div></div>
+  </div>`;
+  $('warning').classList.remove('hidden');$('warning').innerHTML=h;
+  $('warnhint').textContent=`已生成 ${model.campaignWarnings.length} 条 campaign 策略、${model.warnings.length} 条 ad group 策略，可复制日报版`;
+  $('copyDaily').disabled=false;
+}
+
+async function copyToClipboard(txt,btn){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(txt);
+    else{
+      const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+    }
+    const old=btn.textContent;btn.textContent='已复制';setTimeout(()=>btn.textContent=old,1200);
+  }catch(e){alert('复制失败：'+e.message);}
+}
+
 $('run').onclick=()=>{try{process();}catch(e){alert('处理出错：'+e.message);console.error(e);}};
+$('warn').onclick=()=>{try{renderWarning(buildWarningModel());}catch(e){alert('生成策略失败：'+e.message);console.error(e);}};
+$('copyDaily').onclick=()=>copyToClipboard(WARNING_COPY.daily,$('copyDaily'));
 
 /* ===================== 生成 xlsx（ZIP 手术） ===================== */
+// 从 sheet XML 里取某一整行，用于复用模板表头行和样式。
 function getRowXml(xml,rn){const m=new RegExp('<row[^>]*r="'+rn+'"[^>]*>[\\s\\S]*?</row>').exec(xml);return m?m[0]:null;}
+
+// 读取模板第 2 行每一列的样式编号，后面写新数据时尽量沿用原模板格式。
 function colStyleMap(rowXml){
   const map={};if(!rowXml)return map;
   const re=/<c r="([A-Z]+)\d+"([^>]*?)\/?>/g;let m;
   while((m=re.exec(rowXml))){const sm=/s="(\d+)"/.exec(m[2]);map[m[1]]=sm?sm[1]:null;}
   return map;
 }
+
+// 以下 5 个 cell builder 直接生成 Excel sheet XML 单元格：
+// cNum 数字，cStr 字符串，cFnum 带公式数字，cFstr 带公式字符串，numOrStr 自动判断。
 function cNum(col,r,st,v){if(v===''||v==null||v===undefined)return'';return `<c r="${col}${r}"${st?` s="${st}"`:''}><v>${v}</v></c>`;}
 function cStr(col,r,st,v){if(v===''||v==null)return'';return `<c r="${col}${r}"${st?` s="${st}"`:''} t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`;}
 function cFnum(col,r,st,f,v){return `<c r="${col}${r}"${st?` s="${st}"`:''}><f>${xesc(f)}</f>${v!==''&&v!=null?`<v>${v}</v>`:''}</c>`;}
 function cFstr(col,r,st,f,v){return `<c r="${col}${r}"${st?` s="${st}"`:''} t="str"><f>${xesc(f)}</f><v>${xesc(v)}</v></c>`;}
 function numOrStr(col,r,st,v){return /^-?\d+(\.\d+)?$/.test(String(v).trim())?cNum(col,r,st,String(v).trim()):cStr(col,r,st,v);}
 
+// 替换一个 sheet 的全部数据区；表头由模板保留，数据行由 PROCESSED 重新生成。
 function replaceSheetData(xml,inner){
   if(/<sheetData\s*\/>/.test(xml))return xml.replace(/<sheetData\s*\/>/, ()=>'<sheetData>'+inner+'</sheetData>');
   return xml.replace(/<sheetData>[\s\S]*?<\/sheetData>/, ()=>'<sheetData>'+inner+'</sheetData>');
 }
+
+// 更新 sheet dimension，告诉 Excel/WPS 当前表格实际数据范围。
 function setDim(xml,ref){return xml.replace(/<dimension ref="[^"]*"\/>/, ()=>`<dimension ref="${ref}"/>`);}
 
-async function resolvePath(zip,sheetName){
+function escReg(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function sheetRefName(name){return /[^A-Za-z0-9_]/.test(name)?`'${String(name).replace(/'/g,"''")}'`:name;}
+
+// 扫描 workbook.xml + rels，一次性拿到所有 sheet 名和对应 XML 路径。
+async function sheetPathMap(zip){
   const wb=await zip.file('xl/workbook.xml').async('string');
   const rels=await zip.file('xl/_rels/workbook.xml.rels').async('string');
   const ridMap={};rels.replace(/Id="([^"]+)"[^>]*Target="([^"]+)"/g,(_,id,t)=>{ridMap[id]=t;return'';});
-  let path=null;
+  const map={};
   wb.replace(/<sheet [^>]*name="([^"]+)"[^>]*r:id="([^"]+)"/g,(_,nm,rid)=>{
-    if(nm===sheetName){let t=ridMap[rid];path=t.startsWith('/')?t.slice(1):'xl/'+t;}return'';
+    const t=ridMap[rid];
+    if(t)map[nm]=t.startsWith('/')?t.slice(1):'xl/'+t;
+    return'';
   });
-  return path;
+  return map;
 }
 
+// workbook.xml 只存 sheet 名和 relationship id；真正 sheet 路径要从 workbook.xml.rels 反查。
+async function resolvePath(zip,sheetName){
+  const map=await sheetPathMap(zip);
+  return map[sheetName]||null;
+}
+
+// 清空模板里非数据 sheet 的旧显示结果。透视表结构仍保留，打开 Excel/WPS 后按新数据刷新。
+async function clearStaleOutputSheets(zip,keepPaths){
+  const map=await sheetPathMap(zip);
+  for(const path of Object.values(map)){
+    if(keepPaths.has(path))continue;
+    const file=zip.file(path);
+    if(!file)continue;
+    let xml=await file.async('string');
+    xml=replaceSheetData(xml,'');
+    xml=setDim(xml,'A1');
+    zip.file(path,xml);
+  }
+}
+
+// 更新 workbook 里的筛选范围，避免模板反复使用后留下旧行数。
+async function updateWorkbookRanges(zip,mainName,mainRef,afName,afRef){
+  let wb=await zip.file('xl/workbook.xml').async('string');
+  const mainNeedle=new RegExp(escReg(mainName),'i');
+  const afNeedle=new RegExp(escReg(afName),'i');
+  wb=wb.replace(/<definedName name="_xlnm\._FilterDatabase"([^>]*)>([\s\S]*?)<\/definedName>/g,(m,attrs,body)=>{
+    if(mainNeedle.test(body)||/BY DAY/i.test(body))return `<definedName name="_xlnm._FilterDatabase"${attrs}>${mainRef}</definedName>`;
+    if(afNeedle.test(body)||/AF/i.test(body))return `<definedName name="_xlnm._FilterDatabase"${attrs}>${afRef}</definedName>`;
+    return m;
+  });
+  zip.file('xl/workbook.xml',wb);
+}
+
+// 清掉 pivot cache 里积累的旧日期/旧国家/旧 adgroup 列表，并把数据源范围指向本次数据窗口。
+async function resetPivotCaches(zip,mainName,mainRef){
+  for(const f of Object.keys(zip.files)){
+    if(/pivotCacheDefinition\d+\.xml$/.test(f)){
+      let x=await zip.file(f).async('string');
+      const src=/<worksheetSource\b[^>]*sheet="([^"]+)"/.exec(x);
+      if(src&&(src[1]===mainName||/BY DAY/i.test(src[1]))){
+        x=x.replace(/(<worksheetSource\b[^>]*?)ref="[^"]*"/g,`$1ref="${mainRef.split('!').pop().replace(/\$/g,'')}"`);
+        x=x.replace(/(<worksheetSource\b[^>]*?)sheet="[^"]*"/g,`$1sheet="${xesc(mainName)}"`);
+      }
+      if(/refreshOnLoad=/.test(x)) x=x.replace(/refreshOnLoad="[^"]*"/,'refreshOnLoad="1"');
+      else x=x.replace(/<pivotCacheDefinition /,'<pivotCacheDefinition refreshOnLoad="1" ');
+      x=x.replace(/recordCount="\d+"/,'recordCount="0"');
+      x=x.replace(/<sharedItems\b[^>]*>[\s\S]*?<\/sharedItems>/g,'<sharedItems containsBlank="1"/>');
+      zip.file(f,x);
+    }
+    if(/pivotCacheRecords\d+\.xml$/.test(f)){
+      let x=await zip.file(f).async('string');
+      x=x.replace(/(<pivotCacheRecords[^>]*?)count="\d+"/,'$1count="0"').replace(/<r\b[\s\S]*?<\/r>/g,'');
+      zip.file(f,x);
+    }
+  }
+}
+
+// 导出入口：打开模板 xlsx zip，替换主数据 sheet 和 AF sheet，再重新打包下载。
 async function generate(){
   const zip=await JSZip.loadAsync(FILES.tpl.buf);
   // ---- 找到 sheet 路径 ----
@@ -341,6 +722,8 @@ async function generate(){
   const afPath=await resolvePath(zip,afName);
 
   // ---- 主数据 sheet ----
+  // A-L 是模板固定字段：A key，B 日期 serial，C-J Google 数据，K/L AF 匹配值。
+  // N 列以后把 Campaign 名称按 "_" 分列，供后续透视表或人工检查使用。
   let s2=await zip.file(mainPath).async('string');
   const hdr2=getRowXml(s2,1)||'<row r="1"></row>';
   const cs2=colStyleMap(getRowXml(s2,2));
@@ -375,14 +758,17 @@ async function generate(){
   zip.file(mainPath,s2);
 
   // ---- AF 数据 sheet ----
+  // AF sheet 的 A 列同样生成 key，K/L 的 VLOOKUP 就依赖这张表做匹配。
   let s3=await zip.file(afPath).async('string');
   const hdr3=getRowXml(s3,1)||'<row r="1"></row>';
   const cs3=colStyleMap(getRowXml(s3,2));
   const af=parseAF(FILES.af);
+  const keepDays=new Set(PROCESSED.daySerials||[]);
   let afRows='';let ar=1;
   af.data.forEach(row=>{
     const adset=(row[1]||'').trim();const sr=dateSerial(row[0]);
     if(!adset||adset==='None'||sr==null)return;
+    if(keepDays.size&&!keepDays.has(sr))return;
     ar++;
     let cells='';
     cells+=cFstr('A',ar,cs3['A'],`B${ar}&C${ar}`, sr+adset);
@@ -395,16 +781,26 @@ async function generate(){
   s3=setDim(s3,`A1:L${ar}`);
   zip.file(afPath,s3);
 
-  // ---- 透视表 refreshOnLoad ----
-  for(const f of Object.keys(zip.files)){
-    if(/pivotCacheDefinition\d+\.xml$/.test(f)){
-      let x=await zip.file(f).async('string');
-      if(/refreshOnLoad=/.test(x)) x=x.replace(/refreshOnLoad="[^"]*"/,'refreshOnLoad="1"');
-      else x=x.replace(/<pivotCacheDefinition /,'<pivotCacheDefinition refreshOnLoad="1" ');
-      zip.file(f,x);
-    }
+  // ---- 清理模板旧数据痕迹 ----
+  // 避免上一次生成的透视表/诊断页/筛选范围继续留在新日报里。
+  const mainRef=`${sheetRefName(mainName)}!$A$1:$${maxCol}$${lastRow}`;
+  const afRef=`${sheetRefName(afName)}!$A$1:$L$${ar}`;
+  await updateWorkbookRanges(zip,mainName,mainRef,afName,afRef);
+  await clearStaleOutputSheets(zip,new Set([mainPath,afPath]));
+  await resetPivotCaches(zip,mainName,mainRef);
+
+  // ---- 删除 calcChain.xml(公式索引会过期，导致 WPS 提示"需删除内容修复") ----
+  if(zip.file('xl/calcChain.xml')){
+    zip.remove('xl/calcChain.xml');
+    let ct=await zip.file('[Content_Types].xml').async('string');
+    ct=ct.replace(/<Override[^>]*calcChain\.xml[^>]*\/>/,'');
+    zip.file('[Content_Types].xml',ct);
+    let wr=await zip.file('xl/_rels/workbook.xml.rels').async('string');
+    wr=wr.replace(/<Relationship[^>]*calcChain\.xml[^>]*\/>/,'');
+    zip.file('xl/_rels/workbook.xml.rels',wr);
   }
   // ---- fullCalcOnLoad ----
+  // 让 Excel/WPS 打开后重新计算公式，避免 K/L 缓存值和公式结果不一致。
   let wbx=await zip.file('xl/workbook.xml').async('string');
   if(/<calcPr/.test(wbx)){
     wbx=/fullCalcOnLoad=/.test(wbx)?wbx.replace(/fullCalcOnLoad="[^"]*"/,'fullCalcOnLoad="1"')
@@ -413,12 +809,13 @@ async function generate(){
   zip.file('xl/workbook.xml',wbx);
 
   // ---- 下载 ----
+  // 文件不上传服务器，直接在浏览器内生成 Blob 并触发下载。
   const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',compression:'DEFLATE'});
   const today=new Date();const tag=String(today.getFullYear()).slice(2)+String(today.getMonth()+1).padStart(2,'0')+String(today.getDate()).padStart(2,'0');
   const fname=`hypic-日报${tag}.xlsx`;
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),3000);
-  try{await histSave({name:fname,time:Date.now(),rows:PROCESSED.out.length,matched:PROCESSED.matched,unmatched:PROCESSED.unmatched,blob});await renderHist();}catch(e){console.warn('历史存储失败',e);}
+  try{await histSave({name:fname,time:Date.now(),rows:PROCESSED.out.length,matched:PROCESSED.matched,unmatched:PROCESSED.unmatched,processed:snapshotProcessed(PROCESSED),blob});await renderHist();}catch(e){console.warn('历史存储失败',e);}
 }
 $('gen').onclick=async()=>{$('gen').disabled=true;$('gen').textContent='生成中…';
   try{await generate();$('gen').textContent='✅ 已下载，再次生成';}
@@ -427,6 +824,8 @@ $('gen').onclick=async()=>{$('gen').disabled=true;$('gen').textContent='生成�
 
 /* ===================== 历史生成记录（IndexedDB，纯本地） ===================== */
 const HDB='hypicReports';
+
+// IndexedDB 只存在本机浏览器，用来存历史导出的 blob，不会上传到外部。
 function hdb(){return new Promise((res,rej)=>{const r=indexedDB.open(HDB,1);
   r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('files'))r.result.createObjectStore('files',{keyPath:'id',autoIncrement:true});};
   r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
@@ -436,6 +835,116 @@ async function histDel(id){const db=await hdb();return new Promise(res=>{const t
 async function histClear(){const db=await hdb();return new Promise(res=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').clear();tx.oncomplete=()=>res();});}
 function fmtTime(t){const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;}
 function fmtSize(b){return b<1024?b+'B':b<1048576?(b/1024).toFixed(0)+'KB':(b/1048576).toFixed(1)+'MB';}
+function refreshHistorySelection(){
+  document.querySelectorAll('#hist [data-select]').forEach(row=>{
+    const on=String(row.dataset.select)===String(SELECTED_HISTORY_ID);
+    row.classList.toggle('selected',on);
+    const box=row.querySelector('.selectbox');if(box)box.textContent=on?'✓':'';
+  });
+}
+function snapshotProcessed(p){
+  return {
+    out:(p.out||[]).map(x=>({
+      Day:x.Day,serial:x.serial,Campaign:x.Campaign,AdGroup:x.AdGroup,AdGroupID:x.AdGroupID,
+      Currency:x.Currency,Cost:x.Cost,Impr:x.Impr,Clicks:x.Clicks,Inst:x.Inst,
+      af:x.af?{install:x.af.install,d1:x.af.d1}:null,seg:x.seg||[]
+    })),
+    matched:p.matched,unmatched:p.unmatched,maxSeg:p.maxSeg,corrupt:p.corrupt||0,daySerials:p.daySerials||[]
+  };
+}
+function restoreProcessedSnapshot(s,rec){
+  const out=(s.out||[]).map(x=>({...x,seg:x.seg||String(x.Campaign||'').split('_')}));
+  const daySerials=(s.daySerials&&s.daySerials.length)?s.daySerials:[...new Set(out.map(x=>x.serial).filter(v=>v!=null))].sort((a,b)=>a-b);
+  return {
+    out,matched:s.matched??out.filter(x=>x.af).length,unmatched:s.unmatched??out.filter(x=>!x.af).length,
+    maxSeg:s.maxSeg??Math.max(0,...out.map(x=>(x.seg||[]).length)),corrupt:s.corrupt||0,daySerials,
+    fromHistory:true,historyId:rec.id,historyName:rec.name
+  };
+}
+function xmlUnesc(s){
+  return String(s??'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&')
+    .replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCharCode(parseInt(n,16)))
+    .replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(parseInt(n,10)));
+}
+async function readSharedStrings(zip){
+  const f=zip.file('xl/sharedStrings.xml');if(!f)return [];
+  const xml=await f.async('string');const arr=[];
+  xml.replace(/<si\b[^>]*>([\s\S]*?)<\/si>/g,(_,body)=>{
+    let txt='';body.replace(/<t[^>]*>([\s\S]*?)<\/t>/g,(_,t)=>{txt+=xmlUnesc(t);return'';});
+    arr.push(txt);return'';
+  });
+  return arr;
+}
+function cellValue(attrs,body,shared){
+  const t=(/t="([^"]+)"/.exec(attrs)||[])[1]||'';
+  if(t==='inlineStr'){
+    let txt='';body.replace(/<t[^>]*>([\s\S]*?)<\/t>/g,(_,v)=>{txt+=xmlUnesc(v);return'';});
+    return txt;
+  }
+  const vm=/<v[^>]*>([\s\S]*?)<\/v>/.exec(body);
+  const v=vm?xmlUnesc(vm[1]):'';
+  if(t==='s')return shared[Number(v)]||'';
+  return v;
+}
+function rowCells(rowXml,shared){
+  const cells={};const re=/<c\b([^>]*)>([\s\S]*?)<\/c>|<c\b([^>]*)\/>/g;let m;
+  while((m=re.exec(rowXml))){
+    const attrs=m[1]||m[3]||'';const body=m[2]||'';
+    const ref=/r="([A-Z]+)\d+"/.exec(attrs);if(!ref)continue;
+    cells[ref[1]]=cellValue(attrs,body,shared);
+  }
+  return cells;
+}
+async function processedFromHistoryBlob(rec){
+  const zip=await JSZip.loadAsync(await rec.blob.arrayBuffer());
+  const map=await sheetPathMap(zip);
+  const names=Object.keys(map);
+  const mainName=names.find(n=>/BY DAY/i.test(n))||names.find(n=>!/透视|pivot|AF|Campaign/i.test(n))||names[1]||names[0];
+  const mainPath=map[mainName];
+  if(!mainPath||!zip.file(mainPath))throw new Error('没有找到日报主数据 sheet');
+  const shared=await readSharedStrings(zip);
+  const xml=await zip.file(mainPath).async('string');
+  const out=[];let maxSeg=0;
+  xml.replace(/<row\b[^>]*r="(\d+)"[^>]*>([\s\S]*?)<\/row>/g,(_,rn,body)=>{
+    if(Number(rn)<2)return'';
+    const c=rowCells(body,shared);
+    if(!c.C&&!c.D&&!c.G)return'';
+    const serial=Number(c.B)||dateSerial(c.B);
+    const campaign=c.C||'';const seg=campaign.split('_');if(seg.length>maxSeg)maxSeg=seg.length;
+    const hasAf=Object.prototype.hasOwnProperty.call(c,'K')||Object.prototype.hasOwnProperty.call(c,'L');
+    out.push({
+      Day:serial?serialToDateText(serial):(c.B||''),serial:serial||null,
+      Campaign:campaign,AdGroup:c.D||'',AdGroupID:c.E||'',Currency:c.F||'',
+      Cost:cleanNum(c.G),Impr:cleanNum(c.H),Clicks:cleanNum(c.I),Inst:cleanNum(c.J),
+      af:hasAf?{install:cleanNum(c.K||0),d1:cleanNum(c.L||0)}:null,
+      key:(serial||'')+(c.E||''),seg
+    });
+    return'';
+  });
+  if(!out.length)throw new Error('主数据 sheet 为空，无法生成策略');
+  const daySerials=[...new Set(out.map(x=>x.serial).filter(v=>v!=null))].sort((a,b)=>a-b);
+  const matched=out.filter(x=>x.af).length;
+  return {out,matched,unmatched:out.length-matched,maxSeg,corrupt:0,daySerials,fromHistory:true,historyId:rec.id,historyName:rec.name};
+}
+async function selectHistoryForWarning(rec){
+  SELECTED_HISTORY_ID=rec.id;refreshHistorySelection();
+  $('warn').disabled=true;$('warnhint').textContent=`正在读取历史日报：${rec.name}`;
+  try{
+    PROCESSED=rec.processed?restoreProcessedSnapshot(rec.processed,rec):await processedFromHistoryBlob(rec);
+    renderReport([
+      {t:`已选中历史日报：${rec.name}`,c:'ok'},
+      {t:`数据来源：${rec.processed?'历史结构化快照':'历史 xlsx 反解析 BY DAY sheet'}`,c:'ok'},
+      {t:'现在可以直接点击“生成策略”，不需要重新上传 4 个 Excel',c:'ok'}
+    ]);
+    refreshHistorySelection();
+  }catch(e){
+    SELECTED_HISTORY_ID=null;refreshHistorySelection();
+    $('warn').disabled=true;$('warnhint').textContent='历史日报读取失败';
+    alert('读取历史日报失败：'+e.message);console.error(e);
+  }
+}
+
+// 渲染历史记录列表，并提供重新下载、删除单条、清空全部的操作。
 async function renderHist(){
   const box=$('hist');let list=[];
   try{list=(await histAll()).sort((a,b)=>b.time-a.time);}catch(e){box.innerHTML='<div class="dim" style="font-size:13px">无法读取本地历史(浏览器可能禁用了存储)。</div>';return;}
@@ -443,15 +952,16 @@ async function renderHist(){
   let h=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
     <span class="dim" style="font-size:12px">共 ${list.length} 条 · 存于本机浏览器 IndexedDB，不上传</span>
     <button class="btn ghost" id="histClear" style="padding:5px 12px;font-size:12px">清空全部</button></div><div class="files">`;
-  list.forEach(r=>{h+=`<div class="frow"><span class="role af">📄</span>
+  list.forEach(r=>{const selected=String(r.id)===String(SELECTED_HISTORY_ID);h+=`<div class="frow selectable ${selected?'selected':''}" data-select="${r.id}"><span class="selectbox">${selected?'✓':''}</span><span class="role af">📄</span>
     <div style="flex:1;min-width:0"><div class="nm">${xesc(r.name)}</div>
     <div class="meta">${fmtTime(r.time)} · ${r.rows}行 · 匹配${r.matched}/留空${r.unmatched} · ${fmtSize(r.blob.size)}</div></div>
     <button class="btn" data-dl="${r.id}" style="padding:6px 13px;font-size:12px">下载</button>
     <span class="x" data-del="${r.id}" title="删除">✕</span></div>`;});
   h+='</div>';box.innerHTML=h;
-  box.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{const r=list.find(x=>String(x.id)===b.dataset.dl);if(!r)return;const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=r.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);});
-  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await histDel(Number(b.dataset.del));renderHist();});
-  $('histClear').onclick=async()=>{if(confirm('确定清空全部历史记录？此操作不可恢复。')){await histClear();renderHist();}};
+  box.querySelectorAll('[data-select]').forEach(row=>row.onclick=()=>{const r=list.find(x=>String(x.id)===row.dataset.select);if(r)selectHistoryForWarning(r);});
+  box.querySelectorAll('[data-dl]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=list.find(x=>String(x.id)===b.dataset.dl);if(!r)return;const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=r.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);});
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const id=Number(b.dataset.del);await histDel(id);if(SELECTED_HISTORY_ID===id)resetProcessed();renderHist();});
+  $('histClear').onclick=async()=>{if(confirm('确定清空全部历史记录？此操作不可恢复。')){await histClear();resetProcessed();renderHist();}};
 }
 renderHist();
 </script>
