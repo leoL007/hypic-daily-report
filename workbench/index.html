@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hypic & AdTiger 工作台</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <img class="brand__mark" src="assets/hypic-logo.avif" alt="Hypic">
+        <div>
+          <div class="brand__name">Hypic & AdTiger 工作台</div>
+          <div class="brand__meta">日报处理 · 文案生成</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <h1 class="page-title">工作台</h1>
+
+    <nav class="tabs" role="tablist" aria-label="工作台工具">
+      <button class="tab is-active" id="tab-daily" type="button" role="tab" aria-selected="true" aria-controls="toolPanel" data-tool="daily">
+        <span class="tab__title">日报处理</span>
+        <span class="tab__desc">Google + AF 数据合并</span>
+      </button>
+      <button class="tab" id="tab-copy" type="button" role="tab" aria-selected="false" aria-controls="toolPanel" data-tool="copy">
+        <span class="tab__title">文案生成</span>
+        <span class="tab__desc">UAC 标题 / 描述</span>
+      </button>
+    </nav>
+
+    <section class="tool-panel" id="toolPanel" aria-live="polite">
+      <div class="tool-panel__head">
+        <h2 id="toolTitle">日报处理</h2>
+        <a class="text-link" id="openToolLink" href="tools/daily-report.html" target="_blank" rel="noreferrer">单独打开当前工具</a>
+      </div>
+
+      <div class="frame-shell" id="frameShell">
+        <div class="frame-loading" id="frameLoading">正在载入工具...</div>
+        <iframe
+          id="toolFrame"
+          class="tool-frame"
+          title="日报处理"
+          src="tools/daily-report.html"
+          loading="eager"
+        ></iframe>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-hypic-tool="copy">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>文案生成</title>
+<!--
+  Hypic Ad Copy Generator — standalone single-file tool.
+  Visual style: Hypic brand = near-black + glowing lime-green orb.
+  Compliance rules / feature list are MIRRORED from:
+    SKILL.md  +  references/hypic-features.md
+  synced from references, last updated 2026-06-18.
+  Keep RULES / FEATURES / MARKETS below in sync when references change.
+-->
+<style>
+  :root{
+    --g1:#4D7C0F; --g2:#A3E635; --g3:#D9F99D; --g-soft:rgba(163,230,53,.14);
+    --glow:rgba(163,230,53,.45);
+    --bg:#070806; --bg2:#0C0E0A; --card:#121511; --card2:#171A14;
+    --ink:#F2F5EC; --ink2:#9AA189; --line:#262B1E; --line2:#323825;
+    --ok:#A3E635; --warn:#F87171; --warn-bg:rgba(248,113,113,.12); --warn-line:rgba(248,113,113,.4);
+    --caution:#FACC15; --caution-bg:rgba(250,204,21,.18); --caution-line:rgba(250,204,21,.62);
+    --grad:linear-gradient(135deg,#65A30D 0%,#A3E635 55%,#D9F99D 100%);
+    --shadow:0 10px 40px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(900px 480px at 78% -8%, rgba(163,230,53,.10), transparent 60%),
+      radial-gradient(700px 420px at 6% 4%, rgba(101,163,13,.08), transparent 55%),
+      var(--bg);
+    color:var(--ink);font-size:14px;line-height:1.5;min-height:100vh}
+  button{font-family:inherit;cursor:pointer}
+  a{color:var(--g2)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px 80px}
+
+  /* top bar */
+  header{position:sticky;top:0;z-index:30;background:rgba(8,9,7,.82);
+    backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .bar{max-width:1120px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo .mark{width:42px;height:42px;border-radius:13px;display:block;
+    box-shadow:0 0 22px var(--glow), 0 4px 14px rgba(0,0,0,.5)}
+  .logo .name{font-size:19px;font-weight:800;letter-spacing:.3px}
+  .logo .name small{display:block;font-size:10.5px;font-weight:600;color:var(--g2);letter-spacing:1.4px;opacity:.9}
+  .bar .spacer{flex:1}
+  .btn-ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line2);
+    padding:8px 14px;border-radius:10px;font-weight:600;font-size:13px}
+  .btn-ghost:hover{border-color:var(--g1);box-shadow:0 0 0 1px rgba(163,230,53,.25)}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:7px;vertical-align:middle;background:#52522e}
+  .dot.on{background:var(--g2);box-shadow:0 0 8px var(--glow)}
+
+  /* cards / panels */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:20px;margin-top:20px;box-shadow:var(--shadow)}
+  .panel h2{margin:0 0 4px;font-size:16px;font-weight:800}
+  .panel .sub{color:var(--ink2);font-size:12.5px;margin:0 0 16px}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  label.fld{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:6px}
+  select,input,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line2);border-radius:11px;
+    font-size:14px;background:var(--bg2);color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+  select:focus,input:focus,textarea:focus{border-color:var(--g2);box-shadow:0 0 0 3px rgba(163,230,53,.18)}
+  input::placeholder,textarea::placeholder{color:#5d6450}
+  input:disabled{opacity:.55}
+  textarea{resize:vertical;min-height:60px}
+  select option{background:#0C0E0A;color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+  .chip{padding:7px 12px;border:1.5px solid var(--line2);border-radius:999px;font-size:13px;
+    background:var(--bg2);color:var(--ink);user-select:none}
+  .chip:hover{border-color:var(--g1)}
+  .chip.sel{background:var(--g-soft);border-color:var(--g2);color:var(--g3);font-weight:700;
+    box-shadow:0 0 0 1px rgba(163,230,53,.3)}
+
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .btn-primary{background:var(--grad);color:#0a0d05;border:0;padding:13px 28px;border-radius:12px;
+    font-weight:800;font-size:15px;box-shadow:0 0 24px var(--glow), 0 6px 18px rgba(0,0,0,.4)}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+  .btn-primary:hover:not(:disabled){filter:brightness(1.06)}
+  .hint{font-size:12px;color:var(--ink2)}
+
+  /* collapsible */
+  details.naming{margin-top:14px;border:1px dashed var(--line2);border-radius:14px;padding:0 16px;background:var(--bg2)}
+  details.naming>summary{cursor:pointer;padding:14px 0;font-weight:700;list-style:none;color:var(--ink)}
+  details.naming>summary::-webkit-details-marker{display:none}
+  details.naming>summary::before{content:"▸ ";color:var(--g2)}
+  details.naming[open]>summary::before{content:"▾ "}
+  .namebox{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:#0a0d06;
+    border:1.5px solid var(--line2);border-radius:10px;padding:11px 12px;word-break:break-all;color:var(--g2);font-weight:600}
+  .feature-manager .manager-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .feature-current{border:1px solid var(--line2);background:#0a0d06;border-radius:10px;padding:10px 12px;margin-top:12px}
+  .feature-current b{color:var(--g3)}
+  .sub-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .sub-item{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--bg2);
+    border-radius:8px;padding:6px 8px;color:var(--ink)}
+  .sub-item small{color:var(--ink2);font-weight:700}
+  .mini-action,.mini-danger{border:1px solid var(--line2);background:var(--bg2);border-radius:8px;padding:7px 10px;
+    font-size:12px;font-weight:800;color:var(--ink)}
+  .mini-action:hover{border-color:var(--g2);color:var(--g3)}
+  .mini-danger{color:#fecaca;border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.08)}
+  .mini-danger:hover{border-color:var(--warn);color:#fee2e2}
+
+  /* results */
+  .group{margin-top:20px;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:var(--card)}
+  .group-head{background:linear-gradient(135deg,rgba(163,230,53,.10),rgba(101,163,13,.04));
+    padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+  .group-head .gname{font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700;color:var(--g3);word-break:break-all;flex:1;min-width:200px}
+  .group-body{padding:18px}
+  .seg{margin-bottom:18px}
+  .seg-title{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .seg-title b{font-size:14px}
+  .copyall{margin-left:auto;font-size:12px;font-weight:700;color:var(--g3);background:var(--g-soft);
+    border:1px solid var(--line2);padding:6px 12px;border-radius:9px}
+  .copyall:hover{border-color:var(--g2);box-shadow:0 0 10px rgba(163,230,53,.2)}
+  table.lines{width:100%;border-collapse:collapse}
+  table.lines td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  td.txt{font-size:14px}
+  td.tr{font-size:12.5px;color:var(--ink2);width:38%}
+  td.cnt{width:64px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink2);white-space:nowrap}
+  td.cnt.soft{color:var(--caution) !important;font-weight:800}
+  td.cnt.over{color:var(--warn) !important;font-weight:800}
+  td.op{width:34px;text-align:right}
+  tr.soft td.txt{background:var(--caution-bg) !important;box-shadow:inset 3px 0 0 var(--caution-line)}
+  tr.bad td.txt{background:var(--warn-bg) !important;box-shadow:inset 3px 0 0 var(--warn-line)}
+  .len-ok{color:var(--ok);font-weight:800}
+  .len-soft{color:var(--caution);font-weight:800}
+  .len-hard{color:var(--warn);font-weight:800}
+  .mini-copy{border:1px solid var(--line2);background:var(--bg2);border-radius:7px;padding:3px 7px;font-size:11px;color:var(--ink2)}
+  .mini-copy:hover{border-color:var(--g2);color:var(--g3)}
+  .flag{display:inline-block;font-size:11px;color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:1px 6px;margin-left:6px}
+
+  /* viz */
+  .viz{display:grid;gap:18px;grid-template-columns:1fr 1fr;margin-top:6px}
+  @media(max-width:680px){.viz{grid-template-columns:1fr}}
+  .viz h4{margin:0 0 10px;font-size:12.5px;color:var(--ink2);font-weight:700}
+  .bar{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .bar .bl{width:78px;font-size:12px;color:var(--ink2);text-align:right;flex:none}
+  .bar .bt{flex:1;height:14px;background:#1b1f15;border-radius:7px;overflow:hidden}
+  .bar .bf{height:100%;background:var(--grad);border-radius:7px;box-shadow:0 0 10px rgba(163,230,53,.35)}
+  .bar .bn{font-size:11px;color:var(--ink2);width:22px}
+
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+  .switch{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+  .switch input{accent-color:var(--g2)}
+
+  /* settings drawer */
+  .mask{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none}
+  .mask.show{display:block}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:380px;max-width:92vw;background:var(--card);z-index:50;
+    transform:translateX(100%);transition:transform .22s;padding:22px;overflow:auto;
+    border-left:1px solid var(--line2);box-shadow:-10px 0 50px rgba(0,0,0,.6)}
+  .drawer.show{transform:translateX(0)}
+  .drawer h3{margin:0 0 4px;font-size:17px}
+  .drawer .x{position:absolute;top:16px;right:18px;border:0;background:none;font-size:22px;color:var(--ink2)}
+  .drawer .fld-blk{margin-top:16px}
+  .sec-note{font-size:11.5px;color:var(--ink2);background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:11px;margin-top:16px;line-height:1.55}
+  .sec-note b{color:var(--g2)}
+  .err{display:none;background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn);border-radius:10px;padding:11px;margin-top:14px;font-size:13px}
+  .err.show{display:block}
+  .empty{color:var(--ink2);text-align:center;padding:40px 0;font-size:13.5px}
+  .loading{display:none;align-items:center;gap:10px;color:var(--g2);font-weight:700;margin-top:14px}
+  .loading.show{display:flex}
+  .spin{width:18px;height:18px;border:3px solid #2a3019;border-top-color:var(--g2);border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .footnote{text-align:center;color:#525a42;font-size:11.5px;margin-top:30px}
+</style>
+<link rel="stylesheet" href="../embed-theme.css">
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="logo">
+      <img class="mark" src="../assets/hypic-logo.avif" alt="Hypic" />
+      <div class="name">文案生成<small>按市场、功能方向和数量生成 Google App Campaign 标题与描述。</small></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn-ghost" id="openSettings"><span class="dot" id="keyDot"></span>API 设置</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- generation -->
+  <div class="panel">
+    <h2>生成文案</h2>
+    <p class="sub">选择市场、一级功能和生成数量，系统会按字数、违禁词、功能白名单和母语文体规则生成文案。</p>
+    <div class="grid">
+      <div>
+        <label class="fld">市场 / 语言</label>
+        <select id="market"></select>
+      </div>
+      <div>
+        <label class="fld">一级功能(广告组锁定)</label>
+        <select id="feature"></select>
+      </div>
+      <div>
+        <label class="fld">数量(5H+5D = 1 组)</label>
+        <select id="count">
+          <option value="5">5 条 · 1 组</option>
+          <option value="10">10 条 · 2 组</option>
+          <option value="15">15 条 · 3 组</option>
+          <option value="20">20 条 · 4 组</option>
+        </select>
+      </div>
+    </div>
+
+    <details class="naming feature-manager" id="featureManager">
+      <summary>功能库管理（新增 / 删除）</summary>
+      <p class="hint" style="margin:0 0 12px">客户后续新增功能时，在这里维护一级功能和二级玩法；改动只保存在本机浏览器。</p>
+      <div class="grid">
+        <div><label class="fld">一级功能名称</label><input id="featureZh" placeholder="如 AI头像"></div>
+        <div><label class="fld">一级功能 ID</label><input id="featureId" placeholder="如 aiavatar"></div>
+      </div>
+      <div class="manager-row">
+        <button class="mini-action" id="addFeature" type="button">新增一级功能</button>
+        <button class="mini-danger" id="deleteFeature" type="button">删除当前一级功能</button>
+        <button class="mini-action" id="resetFeatures" type="button">恢复默认功能库</button>
+      </div>
+      <div class="feature-current">
+        <span class="hint">当前一级功能：</span><b id="featureCurrent">—</b>
+      </div>
+      <div style="margin-top:12px">
+        <label class="fld">给当前一级功能新增二级玩法</label>
+        <div class="grid">
+          <div><input id="subZh" placeholder="玩法名称，如 AI头像"></div>
+          <div><input id="subId" placeholder="玩法 ID，如 aiavatar"></div>
+        </div>
+        <div class="manager-row">
+          <button class="mini-action" id="addSub" type="button">新增二级玩法</button>
+        </div>
+        <div class="sub-list" id="featureSubList"></div>
+      </div>
+    </details>
+
+    <div id="subWrap" style="margin-top:14px;display:none">
+      <label class="fld">二级功能 / 玩法（可多选；未选择时自动补全方向）</label>
+      <div class="chips" id="subChips"></div>
+    </div>
+
+    <div style="margin-top:14px">
+      <label class="fld">参考文案（可选；粘贴表现较好的原文，用于生成同方向变体）</label>
+      <textarea id="ref" placeholder="可不填写"></textarea>
+    </div>
+
+    <!-- naming -->
+    <details class="naming" id="namingBox">
+      <summary>广告组命名（自动拼接，可展开调整）</summary>
+      <div class="grid" style="margin-bottom:14px">
+        <div><label class="fld">上线时间</label><input id="n_date" placeholder="YYMMDD"></div>
+        <div><label class="fld">定向人群</label><input id="n_aud" placeholder="如 18+，可不填"></div>
+        <div><label class="fld">出价方式</label><select id="n_bid"><option value="LC">LC 自动出价</option><option value="CC">CC 手动出价</option></select></div>
+        <div><label class="fld">素材来源</label><select id="n_src"><option value="">（不填写）</option><option value="boost">boost 自建号</option><option value="pick">pick 二创</option><option value="agency">agency 代理自剪</option><option value="inhouse">inhouse 素材代理</option></select></div>
+        <div><label class="fld">素材类型</label><input id="n_type" value="textonly" disabled></div>
+        <div><label class="fld">营销节点</label><select id="n_node"><option value="bau">bau 日常</option><option value="mega">mega 节目</option></select></div>
+        <div><label class="fld">素材方向(文案类)</label><select id="n_dir"><option value="keyf">keyf 功能类</option><option value="general">general 常规类</option><option value="hot">hot 追热</option></select></div>
+        <div><label class="fld">自定义</label><input id="n_custom" placeholder="可不填"></div>
+        <div><label class="fld">承接映射后缀</label><input id="n_suffix" placeholder="如 hpcaiimage，可不填"></div>
+      </div>
+      <label class="fld">广告组名预览(随选择实时更新)</label>
+      <div class="namebox" id="adsetPreview">—</div>
+
+      <details style="margin-top:14px">
+        <summary style="cursor:pointer;font-weight:700;color:var(--ink2);font-size:13px">进阶：Campaign 命名（可选）</summary>
+        <div class="grid" style="margin-top:12px">
+          <div><label class="fld">广告投放方</label><input id="c_adv" value="bytedance"></div>
+          <div><label class="fld">投放目标</label><select id="c_goal"><option value="Install">Install（拉新）</option><option value="reengagement">reengagement（拉活）</option><option value="retargeting">retargeting（拉活）</option></select></div>
+          <div><label class="fld">OS</label><select id="c_os"><option value="AND">AND 安卓</option><option value="IOS">IOS 苹果</option></select></div>
+          <div><label class="fld">上线人</label><input id="c_user" placeholder="如 gaowandi"></div>
+          <div><label class="fld">投放版位</label><input id="c_place" value="AP" placeholder="AP/TTM/PGE/Bundle/INS/具体"></div>
+        </div>
+        <label class="fld" style="margin-top:10px">Campaign 名预览</label>
+        <div class="namebox" id="campPreview">—</div>
+      </details>
+    </details>
+
+    <div class="row" style="margin-top:18px">
+      <button class="btn-primary" id="gen">生成文案</button>
+      <span class="hint">产出语言与市场语言一致；说明文字统一使用简体中文。</span>
+    </div>
+    <div class="loading" id="loading"><span class="spin"></span><span id="loadingMsg">正在生成…</span></div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <!-- results -->
+  <div id="results">
+    <div class="panel"><div class="empty">暂无结果。选择参数后点击「生成文案」。</div></div>
+  </div>
+
+  <div class="footnote">单文件本地工具 · 无外部依赖 · 仅向你设置的 base URL 发请求 · API key 只存于本机浏览器</div>
+</div>
+
+<!-- settings drawer -->
+<div class="mask" id="mask"></div>
+<div class="drawer" id="drawer">
+  <button class="x" id="closeSettings">×</button>
+  <h3>API 设置</h3>
+  <p class="hint">key 只存在这台浏览器的 localStorage,不写进文件本身。</p>
+  <div class="fld-blk">
+    <label class="fld">API Key</label>
+    <input id="apiKey" type="password" placeholder="sk-ant-... / 你的兼容端点 key" autocomplete="off">
+  </div>
+  <div class="fld-blk">
+    <label class="fld">API 格式</label>
+    <select id="apiFormat">
+      <option value="anthropic">Anthropic 兼容(Claude / GLM / Kimi / 本机 CCR)</option>
+      <option value="openai">OpenAI 兼容(Qwen / DeepSeek / 豆包 / 文心 / GPT)</option>
+    </select>
+    <p class="hint" style="margin-top:6px">选错格式会调用失败;按模型厂商文档给的端点类型选。</p>
+  </div>
+  <div class="fld-blk">
+    <label class="fld">Base URL</label>
+    <input id="baseUrl" placeholder="https://api.anthropic.com">
+    <p class="hint" style="margin-top:6px">Anthropic 例:api.anthropic.com、open.bigmodel.cn/api/anthropic、http://127.0.0.1:3456(本机 CCR)。OpenAI 例:api.deepseek.com、dashscope.aliyuncs.com/compatible-mode/v1、api.moonshot.cn/v1。</p>
+  </div>
+  <div class="fld-blk">
+    <label class="fld">模型</label>
+    <input id="model" placeholder="claude-sonnet-4-6">
+    <p class="hint" style="margin-top:6px">填模型 ID。例:claude-opus-4-8、glm-4.6、deepseek-chat、qwen-plus、moonshot-v1-8k、gpt-4o。</p>
+  </div>
+  <button class="btn-primary" id="saveSettings" style="margin-top:18px;width:100%">保存</button>
+  <div class="sec-note">
+    <b>安全提醒</b><br>
+    · key 仅存本机浏览器,分享 HTML 文件不会带出 key。<br>
+    · 别在公共/他人电脑的浏览器里填 key,也别把浏览器 localStorage 导出给人。<br>
+    · 本文件不上报任何数据,只对上面的 Base URL 发请求。
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA — mirrored from references/hypic-features.md + SKILL.md
+   synced from references, last updated 2026-06-18
+   ============================================================ */
+const MARKETS = {
+  JP:{label:"JP 日本 · 日语", lang:"Japanese", code:"JP"},
+  FR:{label:"FR 法国 · 法语", lang:"French", code:"FR"},
+  TW:{label:"TW 台湾 · 繁体中文(台湾用语)", lang:"Traditional Chinese (Taiwan)", code:"TW"},
+  DE:{label:"DE 德国 · 德语", lang:"German", code:"DE"},
+  GB:{label:"GB 英国 · 英语", lang:"English", code:"GB"},
+  AU:{label:"AU 澳洲 · 英语", lang:"English", code:"AU"},
+  SG:{label:"SG 新加坡 · 英语", lang:"English", code:"SG"},
+  IT:{label:"IT 意大利 · 意大利语", lang:"Italian", code:"IT"}
+};
+
+// 二级功能池(AI修图/玩法/AI模版 共享)
+const SUB_SHARED = [
+  ["picture","写真"],["repair","照片修复"],["group","合照"],["wing","翅膀"],
+  ["color","换发色"],["eye3D","裸眼3D"],["Live2D","Live2D"],["fluffy","毛茸茸"],
+  ["hairstyle","换发型"],["balloon","气球特效"],["lego","乐高特效"],["giant","真人建筑"],
+  ["figure","真人手办"],["candy","糖果材质"],["baby","ai小孩"]
+];
+const SUB_PORTRAIT = [
+  ["auto","一键美化"],["makeup","美妆"],["facial","美颜"],["body","自动美体"],["flashlight","闪光灯"]
+];
+
+// 一级功能:中文名 / 标识词 / 二级池
+const FEATURE_LS = "hypic_copy_gen_feature_library";
+const DEFAULT_FEATURES = [
+  {zh:"AI修图", id:"aieditor", subs:cloneSubs(SUB_SHARED)},
+  {zh:"玩法",   id:"aiimage",  subs:cloneSubs(SUB_SHARED)},
+  {zh:"AI模版", id:"aitemplate", subs:cloneSubs(SUB_SHARED)},
+  {zh:"人像",   id:"portrait", subs:cloneSubs(SUB_PORTRAIT)},
+  {zh:"相机",   id:"camera",   subs:[]},
+  {zh:"滤镜",   id:"filter",   subs:[]},
+  {zh:"背景",   id:"background", subs:[]},
+  {zh:"抠图",   id:"cutout",   subs:[]},
+  {zh:"消除",   id:"eliminate", subs:[]},
+  {zh:"超清",   id:"erase",    subs:[]},
+  {zh:"AI扩图", id:"aiexpand", subs:[]},
+  {zh:"调节",   id:"adjust",   subs:[]},
+  {zh:"贴纸",   id:"sticker",  subs:[]},
+  {zh:"拼图",   id:"puzzle",   subs:[]},
+  {zh:"批量修图", id:"batch",  subs:[]},
+  {zh:"文字",   id:"word",     subs:[]},
+  {zh:"马赛克", id:"mosaic",   subs:[]},
+  {zh:"变形",   id:"stretch",  subs:[]},
+  {zh:"形状",   id:"shape",    subs:[]},
+  {zh:"特效",   id:"effect",   subs:[]},
+  {zh:"涂鸦笔", id:"pen",      subs:[]},
+  {zh:"修live", id:"livephoto", subs:[]},
+  {zh:"营销",   id:"mkt",      subs:[]},
+  {zh:"导入图片", id:"import", subs:[]}
+];
+let FEATURES = loadFeatureLibrary();
+
+const LIMIT_H = 25, LIMIT_D = 75;
+const PLATFORM_H = 30, PLATFORM_D = 90;
+
+// 角度标签(配比可视化用)
+const ANGLES = {ai:"AI/技术", ease:"一键/简单", feature:"功能", quality:"成片质量", speed:"速度", fun:"趣味/表达"};
+
+// 各语言违禁绝对化词(前端轻量复核高亮)
+const BANNED = {
+  Japanese:["最高","最強","完璧","ナンバーワン","No.1","保証","世界一"],
+  French:["meilleur","la meilleure","n°1","no1","parfait","garanti","révolutionnaire"],
+  "Traditional Chinese (Taiwan)":["最好","最強","第一","完美","保證","無與倫比","最佳"],
+  German:["beste","bester","bestes","perfekt","garantiert","nr.1","revolutionär"],
+  English:["best","#1","no.1","no1","world's best","perfect","flawless","revolutionary","guaranteed","ultimate"],
+  Italian:["migliore","perfetto","garantito","rivoluzionario","numero uno"]
+};
+
+// 各市场母语文体要点(注入 system prompt)
+const STYLE = {
+  Japanese:"広告コピー文体:体言止め・口語・リズム感。説明書調(〜することにより〜できます)禁止。カタカナ羅列を避ける。",
+  French:"Registre consumer app, pas corporate. Anglicismes seulement si réellement utilisés (selfie, filtre).",
+  "Traditional Chinese (Taiwan)":"必須繁體字,台灣慣用語(美肌/修圖/濾鏡/下載),嚴禁大陸用語(美颜/软件/视频)與簡體字。",
+  German:"Kurze, punchige Formulierungen. Idiomatisch (per Fingertipp, im Handumdrehen). Lange Komposita vermeiden.",
+  English:"Natural mobile-app English, like a local copywriter, not a translation.",
+  Italian:"Evita calchi dall'inglese; verbi naturali, tono leggero da consumer app."
+};
+
+const NOT_CONFIRMED = "视频编辑/视频导出/4K视频、3D建模(裸眼3D特效除外)、网页版/桌面版、多人协作、语音控制、保证性效果承诺(瘦10斤/年轻10岁)、AR试妆试戴、人脸识别/Face ID。";
+const CONFIRMED = "确认功能(可写):AI修图/玩法/AI模版(写真·真人手办·乐高·毛茸茸·ai小孩·裸眼3D·Live2D·翅膀·换发色/发型·合照·照片修复·气球·真人建筑·糖果材质)、人像(一键美化/美妆/美颜/自动美体/闪光灯)、滤镜(复古胶片/AI Cyberpunk/Vintage/cinematic/clean girl/soft glow)、背景/抠图(AI背景移除·替换)、AI扩图(Auto Fill背景补全)、超清(AI画质增强)、AI Flash暗部补光、AI头像/艺术风格(卡通·动漫·吉卜力·漫画·油画·素描)、表情修改(添加微笑)、瘦脸/美体、美肌/遮瑕/眼部提亮/五官精修、基础调节(亮度/对比度/饱和度/曲线/HSL/裁剪)、拼图(最多9张)、模版库/文字/贴纸/形状、批量编辑、云存储/跨设备同步、直接分享TikTok、老照片修复、宝丽来风格、一键氛围特效。";
+
+/* ============================================================
+   STATE + ELEMENTS
+   ============================================================ */
+const $ = id => document.getElementById(id);
+let selSubs = new Set();
+const LS = "hypic_copy_gen_settings";
+
+function cloneSubs(subs){
+  return (subs||[]).map(([id,zh])=>[String(id||"").trim(), String(zh||"").trim()]).filter(([id,zh])=>id&&zh);
+}
+
+function cloneFeatures(features){
+  return (features||[]).map(f=>({
+    zh:String(f.zh||"").trim(),
+    id:String(f.id||"").trim(),
+    subs:cloneSubs(f.subs)
+  })).filter(f=>f.zh&&f.id);
+}
+
+function cleanFeatureId(raw){
+  return String(raw||"").trim().replace(/\s+/g,"").replace(/[^\w-]/g,"");
+}
+
+function loadFeatureLibrary(){
+  try{
+    const parsed = JSON.parse(localStorage.getItem(FEATURE_LS)||"null");
+    const clean = cloneFeatures(parsed);
+    return clean.length ? clean : cloneFeatures(DEFAULT_FEATURES);
+  }catch(e){
+    return cloneFeatures(DEFAULT_FEATURES);
+  }
+}
+
+function saveFeatureLibrary(){
+  localStorage.setItem(FEATURE_LS, JSON.stringify(FEATURES));
+}
+
+function loadSettings(){ try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}} }
+function saveSettings(s){ localStorage.setItem(LS, JSON.stringify(s)); }
+
+function initSettings(){
+  const s = loadSettings();
+  $("apiKey").value = s.key||"";
+  $("apiFormat").value = s.format||"anthropic";
+  $("baseUrl").value = s.baseUrl||"https://api.anthropic.com";
+  $("model").value = s.model||"claude-sonnet-4-6";
+  refreshKeyDot();
+}
+function refreshKeyDot(){
+  const s = loadSettings();
+  $("keyDot").classList.toggle("on", !!(s.key));
+}
+
+/* drawer */
+$("openSettings").onclick = ()=>{ $("mask").classList.add("show"); $("drawer").classList.add("show"); };
+function closeDrawer(){ $("mask").classList.remove("show"); $("drawer").classList.remove("show"); }
+$("closeSettings").onclick = closeDrawer;
+$("mask").onclick = closeDrawer;
+$("saveSettings").onclick = ()=>{
+  const fmt = $("apiFormat").value;
+  const defBase = fmt==="openai" ? "https://api.openai.com/v1" : "https://api.anthropic.com";
+  saveSettings({
+    key:$("apiKey").value.trim(),
+    format:fmt,
+    baseUrl:($("baseUrl").value.trim()||defBase).replace(/\/+$/,""),
+    model:$("model").value.trim()||"claude-sonnet-4-6"
+  });
+  refreshKeyDot(); closeDrawer();
+};
+
+/* populate selects */
+function initControls(){
+  $("market").innerHTML = Object.entries(MARKETS).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("");
+  refreshFeatureSelect();
+  $("market").onchange = updateNaming;
+  $("feature").onchange = ()=>{ renderSubs(); renderFeatureManager(); updateNaming(); };
+  ["count","n_date","n_aud","n_bid","n_src","n_node","n_dir","n_custom","n_suffix",
+   "c_adv","c_goal","c_os","c_user","c_place"].forEach(id=>$(id).addEventListener("input",updateNaming));
+  bindFeatureManager();
+  // default date = today YYMMDD
+  const d=new Date(); const yy=String(d.getFullYear()).slice(2);
+  const mm=String(d.getMonth()+1).padStart(2,"0"); const dd=String(d.getDate()).padStart(2,"0");
+  $("n_date").value = yy+mm+dd;
+  renderSubs(); renderFeatureManager(); updateNaming();
+}
+
+function curFeature(){ return FEATURES[+$("feature").value] || FEATURES[0]; }
+
+function refreshFeatureSelect(preferredId){
+  const current = preferredId || (curFeature()&&curFeature().id) || (FEATURES[0]&&FEATURES[0].id);
+  $("feature").innerHTML = FEATURES.map((f,i)=>`<option value="${i}">${f.zh}（${f.id}）</option>`).join("");
+  const idx = FEATURES.findIndex(f=>f.id===current);
+  $("feature").value = String(idx>=0 ? idx : 0);
+}
+
+function renderSubs(){
+  const f = curFeature();
+  selSubs.clear();
+  if(!f.subs.length){ $("subWrap").style.display="none"; $("subChips").innerHTML=""; return; }
+  $("subWrap").style.display="block";
+  $("subChips").innerHTML = f.subs.map(([id,zh])=>`<span class="chip" data-id="${id}">${zh}<span style="opacity:.5"> ${id}</span></span>`).join("");
+  $("subChips").querySelectorAll(".chip").forEach(c=>{
+    c.onclick = ()=>{ const id=c.dataset.id;
+      if(selSubs.has(id)){selSubs.delete(id);c.classList.remove("sel");}
+      else{selSubs.add(id);c.classList.add("sel");}
+      updateNaming();
+    };
+  });
+}
+
+function renderFeatureManager(){
+  const f = curFeature();
+  if(!f) return;
+  $("featureCurrent").textContent = `${f.zh}（${f.id}）`;
+  $("featureSubList").innerHTML = f.subs.length
+    ? f.subs.map(([id,zh],idx)=>`<span class="sub-item">${esc(zh)} <small>${esc(id)}</small><button class="mini-danger" type="button" data-del-sub="${idx}">删除</button></span>`).join("")
+    : '<span class="hint">当前功能没有二级玩法</span>';
+}
+
+function bindFeatureManager(){
+  $("addFeature").onclick = ()=>{
+    const zh = $("featureZh").value.trim();
+    const id = cleanFeatureId($("featureId").value);
+    if(!zh || !id){ alert("请填写一级功能名称和 ID。"); return; }
+    if(FEATURES.some(f=>f.id===id)){ alert("这个一级功能 ID 已存在。"); return; }
+    FEATURES.push({zh,id,subs:[]});
+    saveFeatureLibrary();
+    $("featureZh").value = ""; $("featureId").value = "";
+    refreshFeatureSelect(id); renderSubs(); renderFeatureManager(); updateNaming();
+  };
+  $("deleteFeature").onclick = ()=>{
+    const f = curFeature();
+    if(FEATURES.length<=1){ alert("至少保留一个一级功能。"); return; }
+    if(!confirm(`删除一级功能「${f.zh}」及其二级玩法？`)) return;
+    FEATURES.splice(+$("feature").value,1);
+    saveFeatureLibrary();
+    refreshFeatureSelect(); renderSubs(); renderFeatureManager(); updateNaming();
+  };
+  $("resetFeatures").onclick = ()=>{
+    if(!confirm("恢复默认功能库？当前自定义新增/删除会被清空。")) return;
+    FEATURES = cloneFeatures(DEFAULT_FEATURES);
+    saveFeatureLibrary();
+    refreshFeatureSelect(); renderSubs(); renderFeatureManager(); updateNaming();
+  };
+  $("addSub").onclick = ()=>{
+    const f = curFeature();
+    const zh = $("subZh").value.trim();
+    const id = cleanFeatureId($("subId").value);
+    if(!zh || !id){ alert("请填写二级玩法名称和 ID。"); return; }
+    if(f.subs.some(([sid])=>sid===id)){ alert("这个二级玩法 ID 已存在。"); return; }
+    f.subs.push([id,zh]);
+    saveFeatureLibrary();
+    $("subZh").value = ""; $("subId").value = "";
+    renderSubs(); renderFeatureManager(); updateNaming();
+  };
+  $("featureSubList").onclick = (e)=>{
+    const btn = e.target.closest("[data-del-sub]");
+    if(!btn) return;
+    const f = curFeature();
+    f.subs.splice(+btn.dataset.delSub,1);
+    saveFeatureLibrary();
+    renderSubs(); renderFeatureManager(); updateNaming();
+  };
+}
+
+/* naming assembly — empty parts auto-skipped */
+function joinName(parts){ return parts.filter(x=>x&&String(x).trim()!=="").join("_"); }
+function updateNaming(){
+  const mk = MARKETS[$("market").value].code;
+  const f = curFeature();
+  const subId = [...selSubs][0] || ""; // 名称取首个二级;多选时各组分配,这里预览取代表值
+  const adset = joinName([
+    mk, $("n_date").value, $("n_aud").value, $("n_bid").value, $("n_src").value,
+    "textonly", $("n_node").value, $("n_dir").value, subId, f.id, $("n_custom").value, $("n_suffix").value
+  ]);
+  $("adsetPreview").textContent = adset || "—";
+  const camp = joinName([
+    $("c_adv").value, "Hypic", "7356", $("c_goal").value, mk, $("c_os").value,
+    $("n_date").value, $("c_user").value, $("c_place").value
+  ]);
+  $("campPreview").textContent = camp || "—";
+}
+
+/* per-group adset name (二级 differs per group) */
+function adsetNameFor(subId){
+  const mk = MARKETS[$("market").value].code;
+  const f = curFeature();
+  return joinName([
+    mk, $("n_date").value, $("n_aud").value, $("n_bid").value, $("n_src").value,
+    "textonly", $("n_node").value, $("n_dir").value, subId, f.id, $("n_custom").value, $("n_suffix").value
+  ]);
+}
+
+function featureLibraryPrompt(){
+  return FEATURES.map(f=>{
+    const subs = f.subs.length
+      ? `；二级玩法:${f.subs.map(([id,zh])=>`${zh}(${id})`).join("、")}`
+      : "；无二级玩法";
+    return `- ${f.zh}(${f.id})${subs}`;
+  }).join("\n");
+}
+
+/* ============================================================
+   PROMPT BUILD + API CALL
+   ============================================================ */
+function buildSystemPrompt(){
+  const m = MARKETS[$("market").value];
+  const f = curFeature();
+  const banned = (BANNED[m.lang]||BANNED.English).join("、");
+  const style = STYLE[m.lang]||STYLE.English;
+  return [
+`你是 Hypic(字节跳动旗下照片编辑/AI绘画 App)的资深 UA 文案,产出 Google App Campaign(UAC)广告文案,甲方可直接过审、无返工。你是最后一道关。`,
+`【市场】${m.label}。文案必须用 ${m.lang} 撰写。${style}`,
+`【一级功能锁定】本批只写「${f.zh}」(${f.id}),严禁漂移到其它一级功能,连次要提及都不行。`,
+`【当前功能库】以下功能和二级玩法由工具维护,客户新增功能也以这里为准:\n${featureLibraryPrompt()}`,
+`【内部安全线】Headline ≤ ${LIMIT_H} 字符,Description ≤ ${LIMIT_D} 字符(含空格标点;CJK 每字算 1)。平台真实上限是 Headline ≤ ${PLATFORM_H},Description ≤ ${PLATFORM_D},但本工具为了交付留余量,生成时请尽量压在内部安全线内。`,
+`【禁绝对化词】不得出现:${banned}。对用户自身体验的情绪化表达可以,对产品排名/保证结果的断言不行。`,
+`【功能准确】只能宣称当前功能库和下列默认确认能力;客户新增功能只能按功能名称、ID 和已维护的二级玩法谨慎表达,不得自行扩写未确认能力。`,
+CONFIRMED,
+`【绝对禁止声明】${NOT_CONFIRMED}`,
+`【角度铺开】把整批分散到这些诉求,单一角度不超过约30%:AI/技术、一键/简单、具体功能、成片质量、速度、趣味/表达。`,
+`【输出】只返回合法 json 对象,不要任何额外文字、不要 markdown 代码围栏。`
+  ].join("\n");
+}
+
+function buildUserPrompt(){
+  const f = curFeature();
+  const groups = (+$("count").value)/5;
+  const subList = [...selSubs];
+  let subInstr;
+  if(f.subs.length){
+    if(subList.length) subInstr = `二级功能限定在:${subList.join("、")}。把这些铺开分配到各组与各条。`;
+    else subInstr = `该功能有二级玩法池,请自行从中挑选并铺开(${f.subs.map(s=>s[0]).join("、")})。`;
+  } else {
+    subInstr = `当前一级功能没有二级玩法可选,请通过卖点角度(易用/速度/质量/趣味/社交分享)和使用场景(旅行/家庭/自拍…)制造多样性。每条 secondary 留空字符串。`;
+  }
+  const ref = $("ref").value.trim();
+  const refInstr = ref ? `\n参考文案(产出同方向变体,不照抄):\n${ref}` : "";
+  return [
+`请生成 ${groups} 个广告组,每组 5 条 Headline + 5 条 Description。`,
+subInstr,
+`每条都要:① 在字数上限内;② 无违禁绝对化词;③ 只用确认功能;④ 母语文体自然。`,
+`同时给每条 Headline 一个 angle 标签(取值:ai/ease/feature/quality/speed/fun),给每对一个 secondary(对应二级功能标识词,无则空字符串)。`,
+`translations 是每条的简体中文意译(传达卖点与语气,不是逐字直译),Headline 与 Description 各 5 条逐行对应。TW 市场也要把繁体文案转成简体、并把台湾用语归一(毛小孩→宠物、觀光客→游客、讚→点赞)。`,
+refInstr,
+`严格按此 JSON 结构返回(groups 数组长度=${groups}):`,
+`{"groups":[{"headlines":["..×5"],"descriptions":["..×5"],"translations":{"headlines":["..×5"],"descriptions":["..×5"]},"angles":["..×5"],"secondary":["..×5"]}]}`
+  ].join("\n");
+}
+
+// 拼接端点;允许用户填到 host、到 /vN、或到完整 path,都能正确补齐
+function buildEndpoint(base, format){
+  base = (base||"").replace(/\/+$/,"");
+  if(format==="openai"){
+    if(/\/chat\/completions$/.test(base)) return base;
+    if(/^https?:\/\/api\.deepseek\.com(\/v1)?$/i.test(base)) return base.replace(/\/v1$/i,"")+"/chat/completions";
+    if(/\/v\d+$/.test(base) || /\/compatible-mode\/v\d+$/.test(base) || /\/api\/v\d+$/.test(base)) return base+"/chat/completions";
+    return base+"/v1/chat/completions";
+  }
+  if(/\/messages$/.test(base)) return base;
+  if(/\/v\d+$/.test(base)) return base+"/messages";
+  return base+"/v1/messages";
+}
+
+function supportsJsonResponseFormat(base, model){
+  return /api\.deepseek\.com/i.test(base||"") || /api\.openai\.com/i.test(base||"") || /^gpt-/i.test(model||"");
+}
+
+async function callApi(){
+  const s = loadSettings();
+  if(!s.key){ throw {friendly:"还没填 API Key。点右上角「API 设置」填入后再生成。"}; }
+  const fmt = s.format||"anthropic";
+  const sys = buildSystemPrompt(), usr = buildUserPrompt();
+  const model = s.model || (fmt==="openai" ? "gpt-4o" : "claude-sonnet-4-6");
+  const base = s.baseUrl || (fmt==="openai" ? "https://api.openai.com/v1" : "https://api.anthropic.com");
+  let url, headers, body;
+  if(fmt==="openai"){
+    url = buildEndpoint(base, "openai");
+    headers = {"content-type":"application/json", "authorization":"Bearer "+s.key};
+    body = {model, max_tokens:8192, stream:false, messages:[{role:"system",content:sys},{role:"user",content:usr}]};
+    if(supportsJsonResponseFormat(base, model)) body.response_format = {type:"json_object"};
+  } else {
+    url = buildEndpoint(base, "anthropic");
+    headers = {"content-type":"application/json", "x-api-key":s.key,
+      "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true"};
+    body = {model, max_tokens:8192, system:sys, messages:[{role:"user",content:usr}]};
+  }
+  let resp;
+  try{
+    resp = await fetch(url, {method:"POST", headers, body:JSON.stringify(body)});
+  }catch(e){ throw {friendly:"请求发不出去(网络/CORS/Base URL/格式 问题):"+e.message}; }
+  if(!resp.ok){
+    let t=""; try{t=await resp.text();}catch(e){}
+    throw {friendly:`接口返回 ${resp.status}。${resp.status===401?"key 不对或无权限。":""}${resp.status===404?"端点路径不对,检查 Base URL 与 API 格式是否匹配。":""}${t? " 详情:"+t.slice(0,300):""}`};
+  }
+  const data = await resp.json();
+  let text = fmt==="openai"
+    ? (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || ""
+    : (data.content && data.content[0] && data.content[0].text) || data.completion || "";
+  return parseJson(text);
+}
+
+function parseJson(text){
+  let t = text.trim().replace(/^```(json)?/i,"").replace(/```$/,"").trim();
+  const a=t.indexOf("{"), b=t.lastIndexOf("}");
+  if(a>=0&&b>a) t=t.slice(a,b+1);
+  let obj;
+  try{ obj=JSON.parse(t); }catch(e){ throw {friendly:"模型返回的不是合法 JSON,可能是输出被截断或模型没有进入 JSON 模式。原文片段:"+text.slice(0,240)}; }
+  if(!obj.groups||!Array.isArray(obj.groups)) throw {friendly:"返回结构缺 groups 字段,重试一次。"};
+  return obj.groups;
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function clen(s){ return [...String(s)].length; }
+function bannedHit(s, lang){
+  const list = BANNED[lang]||BANNED.English; const low=String(s).toLowerCase();
+  return list.filter(w=>low.includes(w.toLowerCase()));
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
+
+function copyText(txt, btn){
+  navigator.clipboard.writeText(txt).then(()=>{
+    if(btn){ const o=btn.textContent; btn.textContent="已复制 ✓"; setTimeout(()=>btn.textContent=o,1200); }
+  });
+}
+
+function lengthState(n, safeLimit, platformLimit){
+  if(n>platformLimit) return "hard";
+  if(n>safeLimit) return "soft";
+  return "ok";
+}
+
+function lengthBadge(n, safeLimit, platformLimit){
+  const state = lengthState(n, safeLimit, platformLimit);
+  const label = state==="hard" ? "超平台" : state==="soft" ? "偏长" : "OK";
+  return `<span class="len-${state}">${label}</span>`;
+}
+
+function linesTable(items, trans, safeLimit, platformLimit, lang){
+  let rows = items.map((t,i)=>{
+    const n=clen(t);
+    const state=lengthState(n, safeLimit, platformLimit);
+    const soft=state==="soft", hard=state==="hard";
+    const hits=bannedHit(t,lang);
+    const flag = hits.length? `<span class="flag">违禁:${esc(hits.join(","))}</span>`:"";
+    const tr = trans&&trans[i]!=null ? esc(trans[i]) : "";
+    const rowClass = hits.length || hard ? "bad" : soft ? "soft" : "";
+    const cntClass = hard ? "over" : soft ? "soft" : "";
+    return `<tr class="${rowClass}">
+      <td class="txt">${esc(t)}${flag}</td>
+      <td class="tr">${tr}</td>
+      <td class="cnt ${cntClass}">${n}/${safeLimit}</td>
+      <td class="op"><button class="mini-copy" data-c="${esc(t)}">复制</button></td>
+    </tr>`;
+  }).join("");
+  return `<table class="lines">${rows}</table>`;
+}
+
+function vizBars(map, labelFn){
+  const entries=Object.entries(map); if(!entries.length) return '<span class="hint">—</span>';
+  const max=Math.max(...entries.map(e=>e[1]));
+  return entries.map(([k,v])=>`<div class="bar">
+    <span class="bl">${esc(labelFn(k))}</span>
+    <span class="bt"><span class="bf" style="width:${Math.round(v/max*100)}%"></span></span>
+    <span class="bn">${v}</span></div>`).join("");
+}
+
+function renderGroups(groups){
+  const m = MARKETS[$("market").value];
+  const subList=[...selSubs];
+  let html="";
+  groups.forEach((g,gi)=>{
+    const H=g.headlines||[], D=g.descriptions||[];
+    const TH=(g.translations&&g.translations.headlines)||[], TD=(g.translations&&g.translations.descriptions)||[];
+    const angles=g.angles||[], sec=g.secondary||[];
+    // group adset name: representative 二级 = 该组主导 secondary 或选中的对应项
+    let subId = subList.length? subList[gi%subList.length] : (sec.find(x=>x)|| "");
+    const gname = adsetNameFor(subId);
+    // angle distribution
+    const am={}; angles.forEach(a=>{ if(a){am[a]=(am[a]||0)+1;} });
+    // secondary coverage
+    const sm={}; sec.forEach(s=>{ if(s){sm[s]=(sm[s]||0)+1;} });
+
+    const maxH=Math.max(0,...H.map(clen)), maxD=Math.max(0,...D.map(clen));
+    const hBadge=lengthBadge(maxH,LIMIT_H,PLATFORM_H), dBadge=lengthBadge(maxD,LIMIT_D,PLATFORM_D);
+
+    html += `<div class="group">
+      <div class="group-head">
+        <span class="gname">${esc(gname)}</span>
+        <button class="copyall" data-c="${esc(gname)}">复制组名</button>
+      </div>
+      <div class="group-body">
+        <div class="toolbar">
+          <span class="hint">第 ${gi+1} 组 · ${esc(m.code)} · ${esc(curFeature().zh)}</span>
+          <label class="switch"><input type="checkbox" class="trToggle" checked> 显示译文</label>
+          <span class="hint" style="margin-left:auto">H 最长 ${maxH}/${LIMIT_H} ${hBadge} · D 最长 ${maxD}/${LIMIT_D} ${dBadge}</span>
+        </div>
+
+        <div class="seg">
+          <div class="seg-title"><b>标题</b>
+            <button class="copyall" data-c="${esc(H.join("\n"))}">复制全部 H</button></div>
+          ${linesTable(H, TH, LIMIT_H, PLATFORM_H, m.lang)}
+        </div>
+
+        <div class="seg">
+          <div class="seg-title"><b>描述</b>
+            <button class="copyall" data-c="${esc(D.join("\n"))}">复制全部 D</button></div>
+          ${linesTable(D, TD, LIMIT_D, PLATFORM_D, m.lang)}
+        </div>
+
+        <div class="viz">
+          <div><h4>角度分布</h4>${vizBars(am,k=>ANGLES[k]||k)}</div>
+          <div><h4>二级玩法</h4>${Object.keys(sm).length?vizBars(sm,k=>k):'<span class="hint">当前功能没有二级玩法</span>'}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  $("results").innerHTML = html;
+
+  // wire copy buttons
+  $("results").querySelectorAll("[data-c]").forEach(b=>{
+    b.onclick = ()=>copyText(b.getAttribute("data-c").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"'), b);
+  });
+  // translation toggle per group
+  $("results").querySelectorAll(".trToggle").forEach(t=>{
+    t.onchange = ()=>{ const body=t.closest(".group-body");
+      body.querySelectorAll("td.tr").forEach(td=>td.style.display=t.checked?"":"none"); };
+  });
+}
+
+/* ============================================================
+   GENERATE
+   ============================================================ */
+const LOADING_MSGS=["正在生成文案…","母语润色中…","核对字数与合规…","整理广告组…"];
+$("gen").onclick = async ()=>{
+  $("err").classList.remove("show");
+  $("gen").disabled=true; $("loading").classList.add("show");
+  let li=0; $("loadingMsg").textContent=LOADING_MSGS[0];
+  const timer=setInterval(()=>{ li=(li+1)%LOADING_MSGS.length; $("loadingMsg").textContent=LOADING_MSGS[li]; },1400);
+  try{
+    const groups = await callApi();
+    renderGroups(groups);
+  }catch(e){
+    $("results").innerHTML='<div class="panel"><div class="empty">生成失败,请看上方提示。</div></div>';
+    $("err").textContent = e.friendly || ("出错:"+(e.message||e));
+    $("err").classList.add("show");
+  }finally{
+    clearInterval(timer);
+    $("gen").disabled=false; $("loading").classList.remove("show");
+  }
+};
+
+/* init */
+initControls();
+initSettings();
+</script>
+<script src="../embed-helper.js"></script>
+</body>
+</html>
