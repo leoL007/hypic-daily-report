@@ -214,7 +214,7 @@ async function detect(file){
   return {role:'?',name:file.name};
 }
 
-const ROLE_LABEL={tpl:['模板','tpl'],g:['Google·非公开','g'],gp:['Google·公开','gp'],af:['AppsFlyer','af'],'?':['未识别','bad']};
+const ROLE_LABEL={tpl:['模板','tpl'],g:['Google 文件 A','g'],gp:['Google 文件 B','gp'],af:['AppsFlyer','af'],'?':['未识别','bad']};
 
 // 把已经识别出的文件渲染到上传区，用户可以逐个移除后重新上传。
 function renderFiles(){
@@ -237,7 +237,7 @@ function refreshRun(){
   const ready=FILES.tpl&&FILES.g&&FILES.gp&&FILES.af;
   $('run').disabled=!ready;
   $('runhint').textContent=ready?'就绪，可以处理':'缺：'+
-    [['模板',FILES.tpl],['Google非公开',FILES.g],['Google公开',FILES.gp],['AF',FILES.af]]
+    [['模板',FILES.tpl],['Google 文件 A',FILES.g],['Google 文件 B',FILES.gp],['AF',FILES.af]]
       .filter(x=>!x[1]).map(x=>x[0]).join('、');
 }
 
@@ -319,7 +319,7 @@ function process(){
   const latest=keepLatestDays(mergedRaw,REPORT_DAY_WINDOW);
   const merged=latest.rows;
   const rangeText=latest.days.length?`${serialToDateText(latest.days[0])} ~ ${serialToDateText(latest.days[latest.days.length-1])}`:'无有效日期';
-  push(`Google 合并：非公开 ${gNon.length} + 公开 ${gPub.length} = ${mergedRaw.length} 行；保留最近 ${latest.days.length} 天 ${rangeText}，${merged.length} 行`,'ok');
+  push(`Google 合并：文件 A ${gNon.length} + 文件 B ${gPub.length} = ${mergedRaw.length} 行；保留最近 ${latest.days.length} 天 ${rangeText}，${merged.length} 行`,'ok');
   if(latest.dropped)push(`已自动剔除最近 ${REPORT_DAY_WINDOW} 天以外的旧数据 ${latest.dropped} 行，避免模板周期累积`,'warn');
 
   // 损坏检测
